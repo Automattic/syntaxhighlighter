@@ -18,7 +18,14 @@ You need Docker, Node and Composer. Run `make help` to list every target.
 * `make up` starts WordPress with the plugin active at http://localhost:8890 (log in with admin/password). `make down` stops it.
 * `make test` runs the PHPUnit suite in a separate test site on port 8891, so it never touches your development site. Pass `ARGS="--filter test_name"` to run some of it.
 * `make status` shows whether this checkout's sites are running, their URLs, and the install path, whose name the containers start with.
-* Each checkout gets its own containers, named after its directory. To run a second checkout, such as a git worktree, at the same time, give it other ports: `WP_ENV_PORT=8892 make up` and `WP_ENV_TESTS_PORT=8893 make test`.
+* Each checkout gets its own containers, named after its directory. To run a second checkout, such as a git worktree, at the same time, give it other ports in two gitignored files, which every `make` target then uses:
+
+  ```
+  echo '{ "port": 8892 }' > .wp-env.override.json
+  echo '{ "port": 8893 }' > .wp-env.tests.override.json
+  ```
+
+  For a one-off, `WP_ENV_PORT` and `WP_ENV_TESTS_PORT` override them, e.g. `WP_ENV_PORT=8894 make up`.
 * `make lint` runs PHP CodeSniffer on the lines you changed since `master`. `make lint-all` checks every file.
 
 ### Block Development Workflow

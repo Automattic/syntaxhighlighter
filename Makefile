@@ -5,21 +5,24 @@ SHELL := /bin/bash
 # or a clone with another name lands somewhere else.
 PLUGIN_NAME := $(notdir $(CURDIR))
 
-# Ports for the development site and the test site. wp-env gives each checkout
-# its own containers, so to run a second checkout at the same time give it
-# other ports, e.g. `WP_ENV_PORT=8892 make up` and
-# `WP_ENV_TESTS_PORT=8893 make test`. Both can also be passed as make
-# arguments. They're namespaced so a generic PORT in the shell is ignored.
-WP_ENV_PORT ?= 8890
-WP_ENV_TESTS_PORT ?= 8891
+# Ports: the development site uses 8890 and the test site 8891, from
+# .wp-env.json and .wp-env.tests.json. wp-env gives each checkout its own
+# containers, so a second checkout running at the same time needs other ports.
+# Put them in .wp-env.override.json and .wp-env.tests.override.json (both
+# gitignored), e.g. { "port": 8892 } and { "port": 8893 }, and every make
+# target uses them. For a one-off, WP_ENV_PORT and WP_ENV_TESTS_PORT override
+# the files, from the environment or as make arguments.
 
 # Use the locally installed @wordpress/env (a devDependency) rather than
 # fetching it with npx on every call. Run `make install` once to populate it.
 WP_ENV_BIN := node_modules/.bin/wp-env
-WP_ENV := WP_ENV_PORT=$(WP_ENV_PORT) $(WP_ENV_BIN)
+# Only pass WP_ENV_PORT when it's set, so the config files decide otherwise.
+WP_ENV := $(if $(WP_ENV_PORT),WP_ENV_PORT=$(WP_ENV_PORT) )$(WP_ENV_BIN)
 # The tests run in their own environment, with its own database, so the test
-# suite never touches the development site.
-WP_ENV_TESTS := WP_ENV_PORT=$(WP_ENV_TESTS_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
+# suite never touches the development site. wp-env reads WP_ENV_PORT for any
+# config, so drop an exported one here or the test site would take the
+# development site's port.
+WP_ENV_TESTS := $(if $(WP_ENV_TESTS_PORT),WP_ENV_PORT=$(WP_ENV_TESTS_PORT),env -u WP_ENV_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
 
 # Every wp-env target depends on this. If the binary is missing the recipe runs
 # and stops with a hint; if it exists, the recipe is skipped.
