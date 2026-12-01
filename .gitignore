@@ -6,3 +6,6 @@ build/
 node_modules
 /vendor/
 /*.zip
+.phpunit.result.cache
+.wp-env.override.json
+.wp-env.tests.override.json
