@@ -10,11 +10,20 @@ Easily post syntax-highlighted code to your WordPress site without having to mod
 
 Supports the new Gutenberg editor!
 
-## Block Development Workflow
+## Development
 
-Source code is located in the `src` folder. Run `npm install` to install all of the required modules.
+You need Docker, Node and Composer. Run `make help` to list every target.
+
+* `make install` installs the Composer and npm dependencies.
+* `make up` starts WordPress with the plugin active at http://localhost:8890 (log in with admin/password). `make down` stops it.
+* `make test` runs the PHPUnit suite in Docker. Pass `ARGS="--filter test_name"` to run some of it.
+* `make lint` runs PHP CodeSniffer on the lines you changed since `master`. `make lint-all` checks every file.
+
+### Block Development Workflow
+
+Source code is located in the `src` folder.
 
 When making changes to the block:
 
-* Run `npm start` to build a development version with file watching.
-* Run `npm run build` to build a minified production file.
+* Run `make start` (`npm start`) to build a development version with file watching.
+* Run `make build` (`npm run build`) to build a minified production file.

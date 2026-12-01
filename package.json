@@ -21,11 +21,11 @@
     "archive": "composer archive --file=$npm_package_name --format=zip"
   },
   "dependencies": {
-    "@wordpress/escape-html": "^3.47.0",
     "@wordpress/create-block": "^4.90.0",
+    "@wordpress/escape-html": "^3.47.0",
     "@wordpress/scripts": "32.3.0",
-    "lodash.unescape": "^4.0.1",
-    "lodash.flow": "^3.5.0"
+    "lodash.flow": "^3.5.0",
+    "lodash.unescape": "^4.0.1"
   },
   "overrides": {
     "basic-ftp": "5.3.1",
@@ -36,5 +36,8 @@
     "serialize-javascript": "7.0.5",
     "tar-fs": "3.1.2",
     "ws": "8.21.0"
+  },
+  "devDependencies": {
+    "@wordpress/env": "11.17.0"
   }
 }
