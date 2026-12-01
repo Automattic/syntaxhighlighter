@@ -12,6 +12,8 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 PHPCS_CHANGED=vendor/bin/phpcs-changed
+# A BASE_REF you set is used exactly as given. Without one, compare with master.
+BASE_REF_GIVEN="${BASE_REF:-}"
 BASE_REF="${BASE_REF:-master}"
 status=0
 ran=0
@@ -40,12 +42,12 @@ run() {
 	"$PHPCS_CHANGED" --phpcs-path vendor/bin/phpcs --git "$@" "${files[@]}" || status=1
 }
 
-# Prefer origin/master: a local master that's behind would count other
-# people's merged changes as part of this branch.
-if git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null; then
+# For the default, prefer origin/master: a local master that's behind would
+# count other people's merged changes as part of this branch.
+if [ -z "$BASE_REF_GIVEN" ] && git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null; then
 	BASE_REF="origin/$BASE_REF"
 elif ! git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
-	echo "Error: can't find origin/$BASE_REF or $BASE_REF to compare the branch with. Set BASE_REF." >&2
+	echo "Error: can't find $BASE_REF to compare the branch with. Set BASE_REF." >&2
 	exit 1
 fi
 # Without a merge base, as in a shallow clone, the branch pass would compare
