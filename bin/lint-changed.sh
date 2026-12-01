@@ -29,8 +29,10 @@ run() {
 
 	local files=()
 	while IFS= read -r file; do
-		files+=( "$file" )
-	done < <( git diff --name-only --diff-filter=ACMR "${diff_args[@]}" -- '*.php' )
+		# Skip a file the branch added and the working copy has since deleted.
+		[ -f "$file" ] && files+=( "$file" )
+	# The ${a[@]+...} form keeps macOS's bash 3.2 from treating an empty array as unbound.
+	done < <( git diff --name-only --diff-filter=ACMR ${diff_args[@]+"${diff_args[@]}"} -- '*.php' )
 	[ "${#files[@]}" -eq 0 ] && return
 
 	ran=1
@@ -38,10 +40,16 @@ run() {
 	"$PHPCS_CHANGED" --phpcs-path vendor/bin/phpcs --git "$@" "${files[@]}" || status=1
 }
 
-if git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
-	merge_base="$( git merge-base HEAD "$BASE_REF" )"
-	run "branch changes against $BASE_REF" "$merge_base"...HEAD -- --git-base "$merge_base"
+if ! git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
+	if git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null; then
+		BASE_REF="origin/$BASE_REF"
+	else
+		echo "Error: can't find $BASE_REF or origin/$BASE_REF to compare the branch with. Set BASE_REF." >&2
+		exit 1
+	fi
 fi
+merge_base="$( git merge-base HEAD "$BASE_REF" )"
+run "branch changes against $BASE_REF" "$merge_base"...HEAD -- --git-base "$merge_base"
 run "staged changes" --cached -- --git-staged
 run "unstaged changes" -- --git-unstaged
 

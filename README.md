@@ -16,7 +16,8 @@ You need Docker, Node and Composer. Run `make help` to list every target.
 
 * `make install` installs the Composer and npm dependencies.
 * `make up` starts WordPress with the plugin active at http://localhost:8890 (log in with admin/password). `make down` stops it.
-* `make test` runs the PHPUnit suite in Docker. Pass `ARGS="--filter test_name"` to run some of it.
+* `make test` runs the PHPUnit suite in a separate test site on port 8891, so it never touches your development site. Pass `ARGS="--filter test_name"` to run some of it.
+* Each checkout gets its own containers. To run a second checkout, such as a git worktree, at the same time, give it other ports: `make up PORT=8892` and `make test TEST_PORT=8893`.
 * `make lint` runs PHP CodeSniffer on the lines you changed since `master`. `make lint-all` checks every file.
 
 ### Block Development Workflow

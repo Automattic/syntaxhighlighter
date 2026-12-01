@@ -1,11 +1,23 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
 
-PLUGIN_NAME := syntaxhighlighter
+# wp-env mounts the plugin under the checkout's directory name, so a worktree
+# or a clone with another name lands somewhere else.
+PLUGIN_NAME := $(notdir $(CURDIR))
+
+# Ports for the development site and the test site. wp-env gives each checkout
+# its own containers, so to run a second checkout at the same time give it
+# other ports, e.g. `make up PORT=8892` and `make test TEST_PORT=8893`.
+PORT ?= 8890
+TEST_PORT ?= 8891
+
 # Use the locally installed @wordpress/env (a devDependency) rather than
 # fetching it with npx on every call. Run `make install` once to populate it.
 WP_ENV_BIN := node_modules/.bin/wp-env
-WP_ENV := COMPOSE_PROJECT_NAME=$(PLUGIN_NAME) $(WP_ENV_BIN)
+WP_ENV := WP_ENV_PORT=$(PORT) $(WP_ENV_BIN)
+# The tests run in their own environment, with its own database, so the test
+# suite never touches the development site.
+WP_ENV_TESTS := WP_ENV_PORT=$(TEST_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
 
 # Every wp-env target depends on this. If the binary is missing the recipe runs
 # and stops with a hint; if it exists, the recipe is skipped.
@@ -21,11 +33,13 @@ install: ## Install PHP (Composer) and JS (npm) dependencies
 up: $(WP_ENV_BIN) ## Start WordPress in Docker (http://localhost:8890, admin/password)
 	$(WP_ENV) start
 
-down: $(WP_ENV_BIN) ## Stop the WordPress containers
+down: $(WP_ENV_BIN) ## Stop the development and test containers
 	$(WP_ENV) stop
+	$(WP_ENV_TESTS) stop
 
-destroy: $(WP_ENV_BIN) ## Remove the WordPress containers and database
+destroy: $(WP_ENV_BIN) ## Remove the development and test containers and their databases
 	$(WP_ENV) destroy
+	$(WP_ENV_TESTS) destroy
 
 logs: $(WP_ENV_BIN) ## Tail the WordPress container logs
 	$(WP_ENV) logs
@@ -37,12 +51,11 @@ wp: $(WP_ENV_BIN) ## Run a wp-cli command, e.g. `make wp CMD="plugin list"`
 	$(WP_ENV) run cli wp $(CMD)
 
 ## Test
-PLUGIN_DIR_IN_CONTAINER := /var/www/html/wp-content/plugins/$(PLUGIN_NAME)
-
-test: $(WP_ENV_BIN) ## Run the PHPUnit suite in Docker (starts wp-env). Filter with ARGS="--filter name"
-	$(WP_ENV) start
-	$(WP_ENV) run tests-cli --env-cwd=wp-content/plugins/$(PLUGIN_NAME) \
-		env WP_PHPUNIT__TESTS_CONFIG=$(PLUGIN_DIR_IN_CONTAINER)/tests/wp-tests-config.php \
+# wp-env sets WP_TESTS_DIR in its cli container to a WordPress test library
+# that matches the WordPress it runs, so the tests always use the same version.
+test: $(WP_ENV_BIN) ## Run the PHPUnit suite in Docker (starts the test site). Filter with ARGS="--filter name"
+	$(WP_ENV_TESTS) start
+	$(WP_ENV_TESTS) run cli --env-cwd=wp-content/plugins/$(PLUGIN_NAME) \
 		vendor/bin/phpunit --colors=always $(ARGS)
 
 ## Lint
