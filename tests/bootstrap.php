@@ -10,8 +10,8 @@ if ( file_exists( dirname( __DIR__ ) . '/vendor/autoload.php' ) ) {
 	require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 }
 
-// wp-env's tests-cli container sets WP_TESTS_DIR to a test library that matches
-// its WordPress. Otherwise use where tests/bin/install-wp-tests.sh installs it.
+// wp-env's cli container sets WP_TESTS_DIR to a test library that matches its
+// WordPress. Otherwise use where tests/bin/install-wp-tests.sh installs it.
 $_tests_dir = getenv( 'WP_TESTS_DIR' );
 if ( ! $_tests_dir ) {
 	$_tests_dir = '/tmp/wordpress-tests-lib';

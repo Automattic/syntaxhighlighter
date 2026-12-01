@@ -7,22 +7,30 @@ PLUGIN_NAME := $(notdir $(CURDIR))
 
 # Ports for the development site and the test site. wp-env gives each checkout
 # its own containers, so to run a second checkout at the same time give it
-# other ports, e.g. `make up PORT=8892` and `make test TEST_PORT=8893`.
-PORT ?= 8890
-TEST_PORT ?= 8891
+# other ports, e.g. `WP_ENV_PORT=8892 make up` and
+# `WP_ENV_TESTS_PORT=8893 make test`. Both can also be passed as make
+# arguments. They're namespaced so a generic PORT in the shell is ignored.
+WP_ENV_PORT ?= 8890
+WP_ENV_TESTS_PORT ?= 8891
 
 # Use the locally installed @wordpress/env (a devDependency) rather than
 # fetching it with npx on every call. Run `make install` once to populate it.
 WP_ENV_BIN := node_modules/.bin/wp-env
-WP_ENV := WP_ENV_PORT=$(PORT) $(WP_ENV_BIN)
+WP_ENV := WP_ENV_PORT=$(WP_ENV_PORT) $(WP_ENV_BIN)
 # The tests run in their own environment, with its own database, so the test
 # suite never touches the development site.
-WP_ENV_TESTS := WP_ENV_PORT=$(TEST_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
+WP_ENV_TESTS := WP_ENV_PORT=$(WP_ENV_TESTS_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
 
 # Every wp-env target depends on this. If the binary is missing the recipe runs
 # and stops with a hint; if it exists, the recipe is skipped.
 $(WP_ENV_BIN):
 	@echo "Error: wp-env is not installed. Run 'make install' first." >&2
+	@exit 1
+
+# The same guard for the Composer packages the test and lint targets need.
+VENDOR := vendor/autoload.php
+$(VENDOR):
+	@echo "Error: Composer packages are not installed. Run 'make install' first." >&2
 	@exit 1
 
 ## Development environment
@@ -35,7 +43,9 @@ up: $(WP_ENV_BIN) ## Start WordPress in Docker (http://localhost:8890, admin/pas
 
 down: $(WP_ENV_BIN) ## Stop the development and test containers
 	$(WP_ENV) stop
-	$(WP_ENV_TESTS) stop
+	@# The test site only exists after `make test`; wp-env exits 1 when asked
+	@# to stop a site it never created, so don't fail on it.
+	-$(WP_ENV_TESTS) stop
 
 destroy: $(WP_ENV_BIN) ## Remove the development and test containers and their databases
 	$(WP_ENV) destroy
@@ -59,19 +69,19 @@ wp: $(WP_ENV_BIN) ## Run a wp-cli command, e.g. `make wp CMD="plugin list"`
 ## Test
 # wp-env sets WP_TESTS_DIR in its cli container to a WordPress test library
 # that matches the WordPress it runs, so the tests always use the same version.
-test: $(WP_ENV_BIN) ## Run the PHPUnit suite in Docker (starts the test site). Filter with ARGS="--filter name"
+test: $(WP_ENV_BIN) $(VENDOR) ## Run the PHPUnit suite in Docker (starts the test site). Filter with ARGS="--filter name"
 	$(WP_ENV_TESTS) start
 	$(WP_ENV_TESTS) run cli --env-cwd=wp-content/plugins/$(PLUGIN_NAME) \
 		vendor/bin/phpunit --colors=always $(ARGS)
 
 ## Lint
-lint: ## Run PHP CodeSniffer on lines changed since master (BASE_REF=... to change)
+lint: $(VENDOR) ## Run PHP CodeSniffer on lines changed since master (BASE_REF=... to change)
 	bin/lint-changed.sh
 
-lint-all: ## Run PHP CodeSniffer on every file (the main file has many old violations)
+lint-all: $(VENDOR) ## Run PHP CodeSniffer on every file (the main file has many old violations)
 	vendor/bin/phpcs
 
-lint-fix: ## Auto-fix PHP CodeSniffer issues in every file (review the diff)
+lint-fix: $(VENDOR) ## Auto-fix PHP CodeSniffer issues in every file (review the diff)
 	vendor/bin/phpcbf
 
 ## Build

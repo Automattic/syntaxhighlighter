@@ -40,15 +40,20 @@ run() {
 	"$PHPCS_CHANGED" --phpcs-path vendor/bin/phpcs --git "$@" "${files[@]}" || status=1
 }
 
-if ! git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
-	if git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null; then
-		BASE_REF="origin/$BASE_REF"
-	else
-		echo "Error: can't find $BASE_REF or origin/$BASE_REF to compare the branch with. Set BASE_REF." >&2
-		exit 1
-	fi
+# Prefer origin/master: a local master that's behind would count other
+# people's merged changes as part of this branch.
+if git rev-parse --verify --quiet "origin/$BASE_REF" >/dev/null; then
+	BASE_REF="origin/$BASE_REF"
+elif ! git rev-parse --verify --quiet "$BASE_REF" >/dev/null; then
+	echo "Error: can't find origin/$BASE_REF or $BASE_REF to compare the branch with. Set BASE_REF." >&2
+	exit 1
 fi
-merge_base="$( git merge-base HEAD "$BASE_REF" )"
+# Without a merge base, as in a shallow clone, the branch pass would compare
+# HEAD with itself and check nothing.
+if ! merge_base="$( git merge-base HEAD "$BASE_REF" )"; then
+	echo "Error: no common history with $BASE_REF. In a shallow clone, fetch more history (git fetch --unshallow)." >&2
+	exit 1
+fi
 run "branch changes against $BASE_REF" "$merge_base"...HEAD -- --git-base "$merge_base"
 run "staged changes" --cached -- --git-staged
 run "unstaged changes" -- --git-unstaged
