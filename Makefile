@@ -41,6 +41,12 @@ destroy: $(WP_ENV_BIN) ## Remove the development and test containers and their d
 	$(WP_ENV) destroy
 	$(WP_ENV_TESTS) destroy
 
+status: $(WP_ENV_BIN) ## Show this checkout's sites: URLs, ports, and the install path named after its containers
+	@echo "Development site:"
+	-@$(WP_ENV) status
+	@echo "Test site:"
+	-@$(WP_ENV_TESTS) status
+
 logs: $(WP_ENV_BIN) ## Tail the WordPress container logs
 	$(WP_ENV) logs
 
@@ -79,4 +85,4 @@ build: ## Build the block and the plugin zip
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: install up down destroy logs cli wp test lint lint-all lint-fix start build help
+.PHONY: install up down destroy status logs cli wp test lint lint-all lint-fix start build help
