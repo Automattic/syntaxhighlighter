@@ -82,7 +82,7 @@ test-js: ## Run the JavaScript tests with Node's built-in test runner
 	node --test tests/js/
 
 ## Lint
-lint: $(VENDOR) ## Run PHP CodeSniffer on lines changed since master (BASE_REF=... to change)
+lint: $(VENDOR) ## Run PHP CodeSniffer on lines changed since trunk (BASE_REF=... to change)
 	bin/lint-changed.sh
 
 lint-all: $(VENDOR) ## Run PHP CodeSniffer on every file (the main file has many old violations)
@@ -95,11 +95,19 @@ lint-fix: $(VENDOR) ## Auto-fix PHP CodeSniffer issues in every file (review the
 start: ## Build the block in development mode and watch for changes
 	npm start
 
-build: ## Build the block and the plugin zip
+build: ## Build the block and build/syntaxhighlighter.zip
 	npm run build
+
+## Release
+release: ## Prepare a release PR. Usage: make release VERSION=x.y.z
+	@test -n "$(VERSION)" || { echo "Usage: make release VERSION=x.y.z"; exit 1; }
+	node scripts/prepare-release.mjs $(VERSION)
+
+i18n: ## Regenerate translation files (no-op: translations come from translate.wordpress.org)
+	@echo "No POT generation step for SyntaxHighlighter."
 
 ## Help
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: install up down destroy status logs cli wp test test-js lint lint-all lint-fix start build help
+.PHONY: install up down destroy status logs cli wp test test-js lint lint-all lint-fix start build release i18n help

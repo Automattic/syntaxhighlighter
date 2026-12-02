@@ -15,6 +15,7 @@
       "!/syntaxhighlighter.js",
       "!/syntaxhighlighter.php",
       "!/readme.txt",
+      "!/changelog.txt",
       ".DS_Store",
       ".*",
       "*.test.js"

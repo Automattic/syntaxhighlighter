@@ -27,7 +27,21 @@ You need Docker, Node and Composer. Run `make help` to list every target.
   ```
 
   For a one-off, `WP_ENV_PORT` and `WP_ENV_TESTS_PORT` override them, e.g. `WP_ENV_PORT=8894 make up`.
-* `make lint` runs PHP CodeSniffer on the lines you changed since `master`. `make lint-all` checks every file.
+* `make lint` runs PHP CodeSniffer on the lines you changed since `trunk`. `make lint-all` checks every file.
+
+### Releasing
+
+The release scripts are shared with other plugins, so `scripts/prepare-release.mjs`, `scripts/create-release.mjs` and `scripts/RELEASE_PR_TEMPLATE.md.mjs` are the same in all of them. Settings for this plugin are in `release.config.json`.
+
+1. Create a milestone named after the version, and add the merged pull requests to it.
+2. Check "Tested up to" in `syntaxhighlighter.php` and `readme.txt`. WordPress.org shows the one in `syntaxhighlighter.php`.
+3. Run `make release VERSION=x.y.z` on `trunk`. It updates the version and opens a release pull request.
+4. Edit the release notes in the pull request's description. They become the changelog entry.
+5. Merge it. **That publishes the plugin:** the workflow writes the changelog, creates the tag and the GitHub release, and commits the plugin to WordPress.org.
+
+`readme.txt` keeps the five newest changelog entries, and the workflow deletes the oldest one. Copy that one to `changelog.txt` in the release pull request to keep it.
+
+The workflow needs two repository secrets: `WORDPRESSORG_SVN_USERNAME` and `WORDPRESSORG_SVN_PASSWORD`.
 
 ### Block Development Workflow
 

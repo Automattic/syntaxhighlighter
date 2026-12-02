@@ -1,0 +1,9 @@
+{
+	"repo": "Automattic/syntaxhighlighter",
+	"slug": "syntaxhighlighter",
+	"mainFile": "syntaxhighlighter.php",
+	"versionConstant": "SYNTAXHIGHLIGHTER_VERSION",
+	"readme": "readme.txt",
+	"bumpPackageJson": true,
+	"nextVersionPlaceholder": false
+}
