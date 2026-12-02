@@ -4,7 +4,7 @@ Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update
 Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
 Requires at least: 5.7
 Tested up to: 7.1
-Stable tag: 3.7.4
+Stable tag: 3.7.5
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -39,6 +39,16 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 2. An example use of the editor block.
 
 == ChangeLog ==
+
+= Version 3.7.5 =
+
+- Keep the opening tag of a code shortcode as it was written when content is edited and saved
+- Encode single quotes in code the same way on every version of PHP
+- Find the same code shortcodes in the classic editor as when a post is saved
+- Keep the class name of a code block to class name characters when it's printed (SyntaxHighlighter 2.x)
+- Highlight unclosed strings and CDATA sections quickly in Python, Objective-C, PowerShell and XML
+- Load changed scripts with the plugin's version, so browsers fetch the new copies after an update
+- Remove the script for TinyMCE 3, which supported versions of WordPress don't use
 
 = Version 3.7.4 =
 
