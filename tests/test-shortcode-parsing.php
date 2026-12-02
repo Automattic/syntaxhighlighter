@@ -505,4 +505,74 @@ class SyntaxHighlighter_Evolved_Tests_Shortcode_Parsing extends WP_UnitTestCase 
 		$this->assertStringContainsString( '<pre class="brush: php;', $rendered );
 		$this->assertStringContainsString( 'echo $data&#x5B;c]; // &#x5B;current_datetime]', $rendered );
 	}
+
+	/**
+	 * Saving code, opening it for editing and saving it again without a change must give back what was saved.
+	 * The opening tag has to stay as it was written: attribute values can hold escape sequences and slashes
+	 * that change where the tag ends if they are written out differently.
+	 *
+	 * @dataProvider data_opening_tags
+	 */
+	public function test_saving_after_editing_changes_nothing( $opening_tag, $can_richedit ) {
+		$sh      = $GLOBALS['SyntaxHighlighter'];
+		$content = "Before\n\n" . $opening_tag . '<script>alert( 1 );</script> <b>bold</b>[/code]' . "\n\nAfter";
+
+		add_filter( 'user_can_richedit', $can_richedit ? '__return_true' : '__return_false' );
+
+		$saved   = $sh->encode_shortcode_contents( $content );
+		$edited  = $sh->decode_shortcode_contents( $saved );
+		$resaved = $sh->encode_shortcode_contents( $edited );
+
+		$this->assertSame( $content, $edited );
+		$this->assertSame( $saved, $resaved );
+		$this->assertStringNotContainsString( '<', $resaved );
+	}
+
+	public static function data_opening_tags() {
+		return array(
+			'escaped closing bracket'               => array( '[code title="a\x5d\x5b/code\x5d"]', true ),
+			'escaped closing bracket, no rich edit' => array( '[code title="a\x5d\x5b/code\x5d"]', false ),
+			'double escaped closing bracket'        => array( '[code title="a\\\\x5d\\\\x5b/code\\\\x5d"]', true ),
+			'escaped opening bracket'               => array( '[code title="a\x5b"]', true ),
+			'value ending in a slash, no rich edit' => array( '[code title="a/"]', false ),
+			'unquoted value'                        => array( '[code lang=php]', false ),
+			'language as the value of the tag'      => array( '[code="php"]', true ),
+		);
+	}
+
+	/**
+	 * An administrator who opens a comment with code in it and saves it without a change gets back what was saved.
+	 */
+	public function test_saving_a_comment_after_editing_changes_nothing() {
+		$content = 'Try [code title="a\x5d\x5b/code\x5d"]<script>alert( 1 );</script>[/code]';
+
+		$saved   = wp_unslash( apply_filters( 'pre_comment_content', wp_slash( $content ) ) );
+		$edited  = apply_filters( 'comment_edit_pre', $saved );
+		$resaved = wp_unslash( apply_filters( 'pre_comment_content', wp_slash( $edited ) ) );
+
+		$this->assertSame( $content, $edited );
+		$this->assertSame( $saved, $resaved );
+	}
+
+	/**
+	 * The same for a text widget: the form shows the code as it was typed, and saving it again changes nothing.
+	 */
+	public function test_saving_a_text_widget_after_editing_changes_nothing() {
+		$sh      = $GLOBALS['SyntaxHighlighter'];
+		$content = 'Try [code title="a\x5d\x5b/code\x5d"]<script>alert( 1 );</script>[/code]';
+		$saved   = $sh->encode_shortcode_contents( $content );
+		$widget  = new WP_Widget_Text();
+
+		$form = apply_filters(
+			'widget_form_callback',
+			array(
+				'text'                      => $saved,
+				'syntaxhighlighter_encoded' => true,
+			),
+			$widget
+		);
+
+		$this->assertSame( $content, $form['text'] );
+		$this->assertSame( $saved, $sh->encode_shortcode_contents( $form['text'] ) );
+	}
 }

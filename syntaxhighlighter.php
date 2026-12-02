@@ -873,7 +873,7 @@ class SyntaxHighlighter {
 
 	// HTML entity encode the contents of shortcodes
 	function encode_shortcode_contents( $content ) {
-		return $this->shortcode_hack( $content, array( $this, 'encode_shortcode_contents_callback' ), false );
+		return $this->transform_shortcode_contents( $content, array( $this, 'encode_code' ) );
 	}
 
 
@@ -906,24 +906,90 @@ class SyntaxHighlighter {
 
 	// HTML entity decode the contents of shortcodes
 	function decode_shortcode_contents( $content ) {
-		return $this->shortcode_hack( $content, array( $this, 'decode_shortcode_contents_callback' ), false );
+		return $this->transform_shortcode_contents( $content, array( $this, 'decode_code' ) );
+	}
+
+
+	/**
+	 * Runs a function on the code inside each of this plugin's shortcodes, and leaves everything else as it was written.
+	 *
+	 * The opening tag is never rebuilt. Attribute values can hold text such as "\x5d" that WordPress unescapes when it
+	 * parses them, so writing a tag back out from its parsed attributes can move where the tag ends. Then the code
+	 * that was decoded for editing ends up outside the shortcode when it's saved, and is saved without being encoded.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string   $content   The content, such as a post or a comment.
+	 * @param callable $transform Takes the code inside a shortcode and returns what to replace it with.
+	 *
+	 * @return string The content with the code in this plugin's shortcodes transformed.
+	 */
+	private function transform_shortcode_contents( $content, $transform ) {
+		// Regex is slow. Let's do some strpos() checks first.
+		if ( ! $this->string_has_shortcodes( $content, $this->shortcodes ) ) {
+			return $content;
+		}
+
+		return preg_replace_callback(
+			'/' . get_shortcode_regex( $this->shortcodes ) . '/',
+			function ( $m ) use ( $transform ) {
+				$opening_tag = $m[1] . '[' . $m[2] . $m[3] . $m[4] . ']';
+
+				// An escaped shortcode, such as [[code]...[/code]], is text. So is a tag without a closing tag.
+				if ( ( '[' === $m[1] && ']' === $m[6] ) || $m[0] === $opening_tag . $m[6] ) {
+					return $m[0];
+				}
+
+				return $opening_tag . call_user_func( $transform, $m[5] ) . '[/' . $m[2] . ']' . $m[6];
+			},
+			$content
+		);
+	}
+
+
+	/**
+	 * HTML entity encodes code so that it can be saved, such as by a user who can't post HTML.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string $code The code as it was typed.
+	 *
+	 * @return string The encoded code.
+	 */
+	private function encode_code( $code ) {
+		// The flags are PHP 8.1's defaults. Older versions of PHP leave single quotes alone without them.
+		$this->encoded = true;
+
+		return str_replace( array_keys( $this->specialchars ), array_values( $this->specialchars ), htmlspecialchars( $code, ENT_QUOTES | ENT_SUBSTITUTE ) );
+	}
+
+
+	/**
+	 * Reverses SyntaxHighlighter::encode_code(), so that the code can be edited.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string $code The encoded code.
+	 *
+	 * @return string The code as it was typed.
+	 */
+	private function decode_code( $code ) {
+		return str_replace( array_values( $this->specialchars ), array_keys( $this->specialchars ), htmlspecialchars_decode( $code, ENT_QUOTES ) );
 	}
 
 
 	// The callback function for SyntaxHighlighter::encode_shortcode_contents()
+	// No longer used: it rebuilds the opening tag. Use SyntaxHighlighter::encode_shortcode_contents().
 	function encode_shortcode_contents_callback( $atts, $code = '', $tag = false ) {
-		$this->encoded = true;
-		$code = str_replace( array_keys( $this->specialchars ), array_values( $this->specialchars ), htmlspecialchars( $code ) );
-		return '[' . $tag . $this->atts2string( $atts ) . "]{$code}[/$tag]";
+		return '[' . $tag . $this->atts2string( $atts ) . ']' . $this->encode_code( $code ) . "[/$tag]";
 	}
 
 
 	// The callback function for SyntaxHighlighter::decode_shortcode_contents()
-	// Shortcode attribute values need to not be quoted with TinyMCE disabled for some reason (weird bug)
+	// No longer used: it rebuilds the opening tag. Use SyntaxHighlighter::decode_shortcode_contents().
 	function decode_shortcode_contents_callback( $atts, $code = '', $tag = false ) {
 		$quotes = ( user_can_richedit() ) ? true : false;
-		$code = str_replace( array_values( $this->specialchars ), array_keys( $this->specialchars ), htmlspecialchars_decode( $code ) );
-		return '[' . $tag . $this->atts2string( $atts, $quotes ) . "]{$code}[/$tag]";
+		return '[' . $tag . $this->atts2string( $atts, $quotes ) . ']' . $this->decode_code( $code ) . "[/$tag]";
 	}
 
 
@@ -967,7 +1033,7 @@ class SyntaxHighlighter {
 	// Run SyntaxHighlighter::decode_shortcode_contents_callback() on the contents of the text widget form
 	function widget_text_form( $instance, $widgetclass ) {
 		if ( 'text' == $widgetclass->id_base && ! empty( $instance['syntaxhighlighter_encoded'] ) ) {
-			$instance['text'] = $this->shortcode_hack( $instance['text'], array( $this, 'decode_shortcode_contents_callback' ) );
+			$instance['text'] = $this->decode_shortcode_contents( $instance['text'] );
 		}
 
 		return $instance;
