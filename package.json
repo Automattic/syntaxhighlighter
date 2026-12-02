@@ -38,6 +38,7 @@
     "ws": "8.21.0"
   },
   "devDependencies": {
-    "@wordpress/env": "11.17.0"
+    "@wordpress/env": "11.17.0",
+    "jsdom": "26.1.0"
   }
 }
