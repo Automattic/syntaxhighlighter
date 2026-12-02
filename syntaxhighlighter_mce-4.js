@@ -11,7 +11,8 @@ tinymce.PluginManager.add( 'syntaxhighlighter', function( editor ) {
 		if ( event.content && event.content.indexOf( '[' ) !== -1 ) {
 			event.content = event.content.replace( regex, function( match, shortcode, tag, offset, string ) {
 				// An escaped shortcode, such as [[code]...[/code]], isn't code
-				if ( string.charAt( offset - 1 ) === '[' && string.charAt( offset + match.length ) === ']' ) {
+				var shortcodeOffset = offset + match.indexOf( shortcode );
+				if ( string.charAt( shortcodeOffset - 1 ) === '[' && string.charAt( shortcodeOffset + shortcode.length ) === ']' ) {
 					return match;
 				}
 

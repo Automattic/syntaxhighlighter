@@ -92,3 +92,23 @@ test( 'Text to Visual keeps each block of code as it was typed', () => {
 	loadEditorScript().afterWpautop( {}, obj );
 	assert.equal( obj.data, '<p>[[code]<i>[/code]]</p>\n<p><pre>[php]<wp-p>x</wp-p>[/php]</pre></p>' );
 } );
+
+/**
+ * Brackets around the HTML that code is wrapped in don't escape the code. Only brackets right next to the shortcode do.
+ * WordPress moves the brackets into paragraphs of their own when it formats the content, so the code was found
+ * in the formatted content but not in the original, and switching to the Visual tab failed.
+ */
+test( 'Text to Visual works with brackets around the <pre> that code is in', () => {
+	const obj = {
+		unfiltered: '[<pre>[code]sample[/code]</pre>]',
+		data: '<p>[</p>\n<pre>[code]sample[/code]</pre>\n<p>]</p>\n',
+	};
+	loadEditorScript().afterWpautop( {}, obj );
+	assert.equal( obj.data, '<p>[</p>\n<pre><pre>[code]sample[/code]</pre></pre>\n<p>]</p>\n' );
+} );
+
+for ( const tag of [ 'p', 'pre' ] ) {
+	test( `the Visual editor encodes code with brackets around the <${ tag }> that it is in`, () => {
+		assert.equal( loadTinyMcePlugin()( `[<${ tag }>[code]<b>[/code]</${ tag }>]` ), '[<pre>[code]&lt;b&gt;[/code]</pre>]' );
+	} );
+}
