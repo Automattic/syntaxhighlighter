@@ -112,3 +112,16 @@ for ( const tag of [ 'p', 'pre' ] ) {
 		assert.equal( loadTinyMcePlugin()( `[<${ tag }>[code]<b>[/code]</${ tag }>]` ), '[<pre>[code]&lt;b&gt;[/code]</pre>]' );
 	} );
 }
+
+test( 'Visual to Text does not turn code in a <pre> with brackets around it into an escaped shortcode', () => {
+	assert.equal( visualToText( '[<pre>[code]&lt;b&gt;[/code]</pre>]' ), '[\n[code]<b>[/code]\n]' );
+} );
+
+test( 'Text to Visual leaves code that is only in the formatted content as it is', () => {
+	const obj = {
+		unfiltered: '[code]a[/code]',
+		data: '<p>[code]a[/code]</p>\n<p>[code]b[/code]</p>',
+	};
+	loadEditorScript().afterWpautop( {}, obj );
+	assert.equal( obj.data, '<p><pre>[code]a[/code]</pre></p>\n<p>[code]b[/code]</p>' );
+} );

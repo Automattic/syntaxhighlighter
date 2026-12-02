@@ -94,9 +94,15 @@
 				return match;
 			} );
 
-			obj.data = replaceCode( obj.data, function() {
+			obj.data = replaceCode( obj.data, function( match ) {
 				// Replace by the unfiltered code piece.
 				const unfilteredCode = unfilteredCodes[ i++ ];
+
+				// Formatting the content can make code appear that wasn't there before.
+				if ( unfilteredCode === undefined ) {
+					return match;
+				}
+
 				return `<pre>${ preserveTags( unfilteredCode ) }</pre>`;
 			} );
 		},
