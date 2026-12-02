@@ -16,7 +16,8 @@
 	 */
 	function replaceCode( content, callback ) {
 		return content.replace( regex, function( match, shortcode, tag, offset, string ) {
-			if ( string.charAt( offset - 1 ) === '[' && string.charAt( offset + match.length ) === ']' ) {
+			const shortcodeOffset = offset + match.indexOf( shortcode );
+			if ( string.charAt( shortcodeOffset - 1 ) === '[' && string.charAt( shortcodeOffset + shortcode.length ) === ']' ) {
 				return match;
 			}
 
@@ -93,9 +94,15 @@
 				return match;
 			} );
 
-			obj.data = replaceCode( obj.data, function() {
+			obj.data = replaceCode( obj.data, function( match ) {
 				// Replace by the unfiltered code piece.
 				const unfilteredCode = unfilteredCodes[ i++ ];
+
+				// Formatting the content can make code appear that wasn't there before.
+				if ( unfilteredCode === undefined ) {
+					return match;
+				}
+
 				return `<pre>${ preserveTags( unfilteredCode ) }</pre>`;
 			} );
 		},
