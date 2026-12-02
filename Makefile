@@ -78,6 +78,9 @@ test: $(WP_ENV_BIN) $(VENDOR) ## Run the PHPUnit suite in Docker (starts the tes
 	$(WP_ENV_TESTS) run cli --env-cwd=wp-content/plugins/$(PLUGIN_NAME) \
 		vendor/bin/phpunit --colors=always $(ARGS)
 
+test-js: ## Run the JavaScript tests with Node's built-in test runner
+	node --test tests/js/
+
 ## Lint
 lint: $(VENDOR) ## Run PHP CodeSniffer on lines changed since master (BASE_REF=... to change)
 	bin/lint-changed.sh
@@ -99,4 +102,4 @@ build: ## Build the block and the plugin zip
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: install up down destroy status logs cli wp test lint lint-all lint-fix start build help
+.PHONY: install up down destroy status logs cli wp test test-js lint lint-all lint-fix start build help

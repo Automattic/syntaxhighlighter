@@ -17,6 +17,7 @@ You need Docker, Node and Composer. Run `make help` to list every target.
 * `make install` installs the Composer and npm dependencies.
 * `make up` starts WordPress with the plugin active at http://localhost:8890 (log in with admin/password). `make down` stops it.
 * `make test` runs the PHPUnit suite in a separate test site on port 8891, so it never touches your development site. Pass `ARGS="--filter test_name"` to run some of it.
+* `make test-js` runs the JavaScript tests in `tests/js` with Node's built-in test runner.
 * `make status` shows whether this checkout's sites are running, their URLs, and the install path, whose name the containers start with.
 * Each checkout gets its own containers, named after its directory. To run a second checkout, such as a git worktree, at the same time, give it other ports in two gitignored files, which every `make` target then uses:
 
