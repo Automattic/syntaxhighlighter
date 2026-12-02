@@ -40,7 +40,7 @@ SyntaxHighlighter.brushes.ObjC = function() {
 		{ regex: new RegExp(this.getKeywords(keywords), 'gm'),		css: 'keyword' },		// keyword
 		{ regex: new RegExp('\\bNS\\w+\\b', 'g'),					css: 'keyword' },		// keyword
 		{ regex: new RegExp('@\\w+\\b', 'g'),						css: 'keyword' },		// keyword
-		{ regex: new RegExp('@"(?:\\.|(\\\\\\")|[^\\""\\n])*"', 'g'),	css: 'string' }	// objc string		
+		{ regex: new RegExp('@"(?:\\\\.|[^"\\\\\\n])*"', 'g'),	css: 'string' }	// objc string		
 		];
 	
 }
