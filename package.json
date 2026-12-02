@@ -14,11 +14,10 @@
   },
   "scripts": {
     "start": "wp-scripts start",
-    "build": "npm run build:assets && npm run archive",
+    "build": "scripts/build-plugin.sh",
     "build:assets": "wp-scripts build && npm run create-dist",
     "create-dist": "mkdir -p dist && mv build/index.js dist/blocks.build.js && mv build/index.css dist/blocks.editor.build.css && mv build/style-index.css dist/blocks.style.build.css",
-    "distclean": "rm -rf node_modules && rm -rf dist && rm -rf build",
-    "archive": "composer archive --file=$npm_package_name --format=zip"
+    "distclean": "rm -rf node_modules && rm -rf dist && rm -rf build"
   },
   "dependencies": {
     "@wordpress/create-block": "^4.90.0",
@@ -39,6 +38,10 @@
   },
   "devDependencies": {
     "@wordpress/env": "11.17.0",
-    "jsdom": "26.1.0"
+    "chalk": "5.3.0",
+    "dotenv": "16.6.1",
+    "inquirer": "9.2.10",
+    "jsdom": "26.1.0",
+    "zx": "7.2.3"
   }
 }
