@@ -4,7 +4,7 @@ Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update
 Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
 Requires at least: 5.7
 Tested up to: 7.1
-Stable tag: 3.7.3
+Stable tag: 3.7.4
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -39,6 +39,17 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 2. An example use of the editor block.
 
 == ChangeLog ==
+
+= Version 3.7.4 =
+
+- Security: Only output the title in the `title` attribute, so that text in a title can't change other settings #319
+- Security: Only output settings whose value is a single word #319
+- Fix code inside of another shortcode not being highlighted, or losing its HTML when saved #320
+- Fix text such as `data[c]`, or a `[php]` without a closing tag, being removed from posts and text widgets #320 #321
+- Fix code shortcodes being left in automatic excerpts after other code was displayed #320
+- Fix coding standards in recently changed code #318
+
+Note for developers: the title is no longer in the `<pre>` element's class as `title: ...;`, only in its `title` attribute. The `do_shortcode()` function leaves this plugin's shortcodes as they were written; they are only displayed by the plugin's own filters, such as `the_content`.
 
 = Version 3.7.3 =
 
