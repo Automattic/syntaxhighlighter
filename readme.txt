@@ -42,11 +42,13 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 
 = Version 3.7.5 =
 
-- Keep the opening tag of a code shortcode as it was written when content is edited and saved
+This is a security release. Please update as soon as you can.
+
+- Security: Keep the opening tag of a code shortcode as it was written when content is edited and saved
 - Encode single quotes in code the same way on every version of PHP
-- Find the same code shortcodes in the classic editor as when a post is saved
-- Keep the class name of a code block to class name characters when it's printed (SyntaxHighlighter 2.x)
-- Highlight unclosed strings and CDATA sections quickly in Python, Objective-C, PowerShell and XML
+- Security: Find the same code shortcodes in the classic editor as when a post is saved
+- Security: Keep the class name of a code block to class name characters when it's printed (SyntaxHighlighter 2.x)
+- Security: Highlight unclosed strings and CDATA sections quickly in Python, Objective-C, PowerShell and XML
 - Load changed scripts with the plugin's version, so browsers fetch the new copies after an update
 - Remove the script for TinyMCE 3, which supported versions of WordPress don't use
 
@@ -385,5 +387,7 @@ Localizations:
 
 * Initial release!
 
-= Upgrade Notice =
-Security fix for stored XSS in comments.
+== Upgrade Notice ==
+
+= 3.7.5 =
+Security release. It fixes security problems in how code is edited, printed and highlighted. Please update as soon as you can.
