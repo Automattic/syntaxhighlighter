@@ -4,7 +4,7 @@
 
 Plugin Name:  SyntaxHighlighter Evolved
 Plugin URI:   https://alex.blog/wordpress-plugins/syntaxhighlighter/
-Version:      3.7.5
+Version: 3.7.6
 Description:  Easily post syntax-highlighted code to your site without having to modify the code at all. Uses Alex Gorbatchev's <a href="http://alexgorbatchev.com/SyntaxHighlighter/">SyntaxHighlighter</a>. Includes a new editor block.
 Author:       Alex Mills (Viper007Bond)
 Author URI:   https://alex.blog/
@@ -17,7 +17,7 @@ Requires PHP: 7.0
 
 **************************************************************************/
 
-define( 'SYNTAXHIGHLIGHTER_VERSION', '3.7.5' );
+define( 'SYNTAXHIGHLIGHTER_VERSION', '3.7.6' );
 
 class SyntaxHighlighter {
 	// All of these variables are private. Filters are provided for things that can be modified.

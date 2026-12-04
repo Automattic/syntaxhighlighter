@@ -4,7 +4,7 @@ Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update
 Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
 Requires at least: 5.7
 Tested up to: 7.1
-Stable tag: 3.7.5
+Stable tag: 3.7.6
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
