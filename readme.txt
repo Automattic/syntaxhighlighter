@@ -82,5 +82,8 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 
 == Upgrade Notice ==
 
+= 3.7.6 =
+Fixes a classic editor error introduced in 3.7.5. Includes the 3.7.5 security fixes. Please update as soon as you can.
+
 = 3.7.5 =
 Security release. It fixes security problems in how code is edited, printed and highlighted. Please update as soon as you can.
