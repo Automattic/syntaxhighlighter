@@ -40,6 +40,10 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 
 == Changelog ==
 
+### 3.7.6 - 2026-12-04
+* Fix an error when switching from the Text tab to the Visual tab in the classic editor when square brackets are around the code #326
+* Fix code with square brackets around it being saved as an escaped shortcode from the Visual tab #326
+
 ### 3.7.5 - 2026-12-02
 This is a security release. Please update as soon as you can.
 
@@ -76,9 +80,6 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 ### 3.7.2 - 2025-03-03
 - Add more explicit license information #266
 - Fix escaping when language is unknown #283
-
-### 3.7.1 - 2024-12-12
-- Ensure box sizing accounts for added padding #278
 
 == Upgrade Notice ==
 
