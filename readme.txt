@@ -4,7 +4,7 @@ Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update
 Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
 Requires at least: 5.7
 Tested up to: 7.1
-Stable tag: 3.7.5
+Stable tag: 3.7.6
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -81,6 +81,9 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 - Ensure box sizing accounts for added padding #278
 
 == Upgrade Notice ==
+
+= 3.7.6 =
+Fixes a classic editor error introduced in 3.7.5. Includes the 3.7.5 security fixes. Please update as soon as you can.
 
 = 3.7.5 =
 Security release. It fixes security problems in how code is edited, printed and highlighted. Please update as soon as you can.
