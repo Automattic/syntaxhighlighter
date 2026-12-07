@@ -334,3 +334,10 @@
 { 
 	color: red !important; 
 }
+
+/* Keep line numbers out of text copied by selecting the code */
+.syntaxhighlighter .line .number
+{
+	-webkit-user-select: none !important;
+	user-select: none !important;
+}

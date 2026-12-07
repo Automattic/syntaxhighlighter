@@ -246,3 +246,9 @@
 .syntaxhighlighter.printing .break, .syntaxhighlighter.printing .break a {
   color: black !important;
 }
+
+/* Keep line numbers out of text copied by selecting the code */
+.syntaxhighlighter table td.gutter {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
