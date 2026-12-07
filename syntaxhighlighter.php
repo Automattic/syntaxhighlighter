@@ -4,7 +4,7 @@
 
 Plugin Name:  SyntaxHighlighter Evolved
 Plugin URI:   https://alex.blog/wordpress-plugins/syntaxhighlighter/
-Version:      3.7.2
+Version: 3.7.6
 Description:  Easily post syntax-highlighted code to your site without having to modify the code at all. Uses Alex Gorbatchev's <a href="http://alexgorbatchev.com/SyntaxHighlighter/">SyntaxHighlighter</a>. Includes a new editor block.
 Author:       Alex Mills (Viper007Bond)
 Author URI:   https://alex.blog/
@@ -12,14 +12,16 @@ Text Domain:  syntaxhighlighter
 License:      GPL2+
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 5.7
-Tested up to: 6.7
+Tested up to: 7.1
 Requires PHP: 7.0
 
 **************************************************************************/
 
+define( 'SYNTAXHIGHLIGHTER_VERSION', '3.7.6' );
+
 class SyntaxHighlighter {
 	// All of these variables are private. Filters are provided for things that can be modified.
-	public $pluginver            = '3.7.2';  // Plugin version
+	public $pluginver            = SYNTAXHIGHLIGHTER_VERSION;
 	public $agshver              = false;    // Alex Gorbatchev's SyntaxHighlighter version (dynamically set below due to v2 vs v3)
 	public $shfolder             = false;    // Controls what subfolder to load SyntaxHighlighter from (v2 or v3)
 	public $settings             = array();  // Contains the user's settings
@@ -33,6 +35,7 @@ class SyntaxHighlighter {
 	public $content_save_pre_ran = false;    // It's possible for the "content_save_pre" filter to run multiple times, so keep track
 	public $brush_names          = array();  // Array of brush names for use.
 	public $specialchars         = array(); // Array of special characters to be encoded.
+	public $parsing_shortcodes   = false;    // Whether SyntaxHighlighter::shortcode_hack() is parsing this plugin's shortcodes right now
 
 	function __construct() {
 		if ( ! function_exists( 'do_shortcodes_in_html_tags' ) )
@@ -42,6 +45,7 @@ class SyntaxHighlighter {
 		load_plugin_textdomain( 'syntaxhighlighter' );
 
 		// Display hooks
+		add_filter( 'pre_do_shortcode_tag', array( $this, 'leave_shortcodes_as_written' ), 10, 4 );
 		add_filter( 'the_content', array( $this, 'parse_shortcodes' ), 7 ); // Posts
 		add_filter( 'comment_text', array( $this, 'parse_shortcodes_comment' ), 7 ); // Comments
 		add_filter( 'bp_get_the_topic_post_content', array( $this, 'parse_shortcodes' ), 7 ); // BuddyPress
@@ -126,7 +130,7 @@ class SyntaxHighlighter {
 
 		// phpcs:disable Generic.Functions.FunctionCallArgumentSpacing.TooMuchSpaceAfterComma, PEAR.Functions.FunctionCallSignature.SpaceBeforeCloseBracket
 		// Register brush scripts
-		wp_register_script( 'syntaxhighlighter-core',             plugins_url( $this->shfolder . '/scripts/shCore.js',            __FILE__ ), array(),                           $this->agshver );
+		wp_register_script( 'syntaxhighlighter-core',             plugins_url( $this->shfolder . '/scripts/shCore.js',            __FILE__ ), array(),                           $this->agshver . '-' . $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-as3',        plugins_url( $this->shfolder . '/scripts/shBrushAS3.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-arduino',    plugins_url( $this->shfolder . '/scripts/shBrushArduino.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-bash',       plugins_url( $this->shfolder . '/scripts/shBrushBash.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
@@ -146,14 +150,14 @@ class SyntaxHighlighter {
 		wp_register_script( 'syntaxhighlighter-brush-perl',       plugins_url( $this->shfolder . '/scripts/shBrushPerl.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-php',        plugins_url( $this->shfolder . '/scripts/shBrushPhp.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-plain',      plugins_url( $this->shfolder . '/scripts/shBrushPlain.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-powershell', plugins_url( $this->shfolder . '/scripts/shBrushPowerShell.js', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-python',     plugins_url( $this->shfolder . '/scripts/shBrushPython.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-powershell', plugins_url( $this->shfolder . '/scripts/shBrushPowerShell.js', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
+		wp_register_script( 'syntaxhighlighter-brush-python',     plugins_url( $this->shfolder . '/scripts/shBrushPython.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-ruby',       plugins_url( $this->shfolder . '/scripts/shBrushRuby.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-scala',      plugins_url( $this->shfolder . '/scripts/shBrushScala.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-sql',        plugins_url( $this->shfolder . '/scripts/shBrushSql.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-swift',      plugins_url( $this->shfolder . '/scripts/shBrushSwift.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_script( 'syntaxhighlighter-brush-vb',         plugins_url( $this->shfolder . '/scripts/shBrushVb.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-xml',        plugins_url( $this->shfolder . '/scripts/shBrushXml.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-xml',        plugins_url( $this->shfolder . '/scripts/shBrushXml.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-yaml',       plugins_url( $this->shfolder . '/scripts/shBrushYaml.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 
 		// Register some popular third-party brushes
@@ -161,7 +165,7 @@ class SyntaxHighlighter {
 		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003'     );
 		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613'     );
 		wp_register_script( 'syntaxhighlighter-brush-matlabkey',  plugins_url( 'third-party-brushes/shBrushMatlabKey.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), '20091209'     );
-		wp_register_script( 'syntaxhighlighter-brush-objc',       plugins_url( 'third-party-brushes/shBrushObjC.js',              __FILE__ ), array( 'syntaxhighlighter-core' ), '20091207'     );
+		wp_register_script( 'syntaxhighlighter-brush-objc',       plugins_url( 'third-party-brushes/shBrushObjC.js',              __FILE__ ), array( 'syntaxhighlighter-core' ), '20091207-' . $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-r',          plugins_url( 'third-party-brushes/shBrushR.js',                 __FILE__ ), array( 'syntaxhighlighter-core' ), '20100919'     );
 
 		// Register theme stylesheets
@@ -248,40 +252,40 @@ class SyntaxHighlighter {
 
 		// phpcs:disable Generic.Functions.FunctionCallArgumentSpacing.TooMuchSpaceAfterComma
 		$this->brush_names = (array) apply_filters( 'syntaxhighlighter_brush_names', array(
-			'as3'        => __( 'ActionScript',              'syntaxhighlighter' ),
-			'arduino'    => __( 'Arduino',                   'syntaxhighlighter' ),
-			'bash'       => __( 'BASH / Shell',              'syntaxhighlighter' ),
-			'coldfusion' => __( 'ColdFusion',                'syntaxhighlighter' ),
-			'clojure'    => __( 'Clojure',                   'syntaxhighlighter' ),
-			'cpp'        => __( 'C / C++',                   'syntaxhighlighter' ),
-			'csharp'     => __( 'C#',                        'syntaxhighlighter' ),
-			'css'        => __( 'CSS',                       'syntaxhighlighter' ),
-			'delphi'     => __( 'Delphi / Pascal',           'syntaxhighlighter' ),
-			'diff'       => __( 'diff / patch',              'syntaxhighlighter' ),
-			'erlang'     => __( 'Erlang',                    'syntaxhighlighter' ),
-			'fsharp'     => __( 'F#',                        'syntaxhighlighter' ),
-			'go'         => __( 'Go',                        'syntaxhighlighter' ),
-			'groovy'     => __( 'Groovy',                    'syntaxhighlighter' ),
-			'haskell'    => __( 'Haskell',                   'syntaxhighlighter' ),
-			'java'       => __( 'Java',                      'syntaxhighlighter' ),
-			'javafx'     => __( 'JavaFX',                    'syntaxhighlighter' ),
-			'jscript'    => __( 'JavaScript',                'syntaxhighlighter' ),
-			'latex'      => __( 'LaTeX',                     'syntaxhighlighter' ),
-			'matlabkey'  => __( 'MATLAB',                    'syntaxhighlighter' ),
-			'objc'       => __( 'Objective-C',               'syntaxhighlighter' ),
-			'perl'       => __( 'Perl',                      'syntaxhighlighter' ),
-			'php'        => __( 'PHP',                       'syntaxhighlighter' ),
+			'as3'        => _x( 'ActionScript',              'Programming language', 'syntaxhighlighter' ),
+			'arduino'    => _x( 'Arduino',                   'Programming language', 'syntaxhighlighter' ),
+			'bash'       => _x( 'BASH / Shell',              'Programming language', 'syntaxhighlighter' ),
+			'coldfusion' => _x( 'ColdFusion',                'Programming language', 'syntaxhighlighter' ),
+			'clojure'    => _x( 'Clojure',                   'Programming language', 'syntaxhighlighter' ),
+			'cpp'        => _x( 'C / C++',                   'Programming language', 'syntaxhighlighter' ),
+			'csharp'     => _x( 'C#',                        'Programming language', 'syntaxhighlighter' ),
+			'css'        => _x( 'CSS',                       'Programming language', 'syntaxhighlighter' ),
+			'delphi'     => _x( 'Delphi / Pascal',           'Programming language', 'syntaxhighlighter' ),
+			'diff'       => _x( 'diff / patch',              'Programming language', 'syntaxhighlighter' ),
+			'erlang'     => _x( 'Erlang',                    'Programming language', 'syntaxhighlighter' ),
+			'fsharp'     => _x( 'F#',                        'Programming language', 'syntaxhighlighter' ),
+			'go'         => _x( 'Go',                        'Programming language', 'syntaxhighlighter' ),
+			'groovy'     => _x( 'Groovy',                    'Programming language', 'syntaxhighlighter' ),
+			'haskell'    => _x( 'Haskell',                   'Programming language', 'syntaxhighlighter' ),
+			'java'       => _x( 'Java',                      'Programming language', 'syntaxhighlighter' ),
+			'javafx'     => _x( 'JavaFX',                    'Programming language', 'syntaxhighlighter' ),
+			'jscript'    => _x( 'JavaScript',                'Programming language', 'syntaxhighlighter' ),
+			'latex'      => _x( 'LaTeX',                     'Programming language', 'syntaxhighlighter' ),
+			'matlabkey'  => _x( 'MATLAB',                    'Programming language', 'syntaxhighlighter' ),
+			'objc'       => _x( 'Objective-C',               'Programming language', 'syntaxhighlighter' ),
+			'perl'       => _x( 'Perl',                      'Programming language', 'syntaxhighlighter' ),
+			'php'        => _x( 'PHP',                       'Programming language', 'syntaxhighlighter' ),
 			'plain'      => __( 'Plain Text',                'syntaxhighlighter' ),
-			'powershell' => __( 'PowerShell',                'syntaxhighlighter' ),
-			'python'     => __( 'Python',                    'syntaxhighlighter' ),
-			'r'          => __( 'R',                         'syntaxhighlighter' ),
-			'ruby'       => __( 'Ruby / Ruby on Rails',      'syntaxhighlighter' ),
-			'scala'      => __( 'Scala',                     'syntaxhighlighter' ),
-			'swift'      => __( 'Swift',                     'syntaxhighlighter' ),
-			'sql'        => __( 'SQL',                       'syntaxhighlighter' ),
-			'vb'         => __( 'Visual Basic',              'syntaxhighlighter' ),
-			'xml'        => __( 'HTML / XHTML / XML / XSLT', 'syntaxhighlighter' ),
-			'yaml'        => __( 'YAML',                     'syntaxhighlighter' ),
+			'powershell' => _x( 'PowerShell',                'Programming language', 'syntaxhighlighter' ),
+			'python'     => _x( 'Python',                    'Programming language', 'syntaxhighlighter' ),
+			'r'          => _x( 'R',                         'Programming language', 'syntaxhighlighter' ),
+			'ruby'       => _x( 'Ruby / Ruby on Rails',      'Programming language', 'syntaxhighlighter' ),
+			'scala'      => _x( 'Scala',                     'Programming language', 'syntaxhighlighter' ),
+			'swift'      => _x( 'Swift',                     'Programming language', 'syntaxhighlighter' ),
+			'sql'        => _x( 'SQL',                       'Programming language', 'syntaxhighlighter' ),
+			'vb'         => _x( 'Visual Basic',              'Programming language', 'syntaxhighlighter' ),
+			'xml'        => _x( 'HTML / XHTML / XML / XSLT', 'Programming language', 'syntaxhighlighter' ),
+			'yaml'        => _x( 'YAML',                     'Programming language', 'syntaxhighlighter' ),
 		) );
 		// phpcs:enable
 
@@ -531,6 +535,15 @@ class SyntaxHighlighter {
 	 * @return string The rendered content.
 	 */
 	public function render_block( $attributes, $content ) {
+		/*
+		 * Only named attributes with scalar values are meaningful.
+		 *
+		 * shortcode_callback() treats a positional `0` attribute as the language, which would change the
+		 * language after the code has been decoded below. Arrays and objects can't be used as a setting.
+		 */
+		$attributes = array_filter( (array) $attributes, 'is_scalar' );
+		$attributes = array_filter( $attributes, 'is_string', ARRAY_FILTER_USE_KEY );
+
 		$remaps = array(
 			'lineNumbers'       => 'gutter',
 			'firstLineNumber'   => 'firstline',
@@ -558,33 +571,42 @@ class SyntaxHighlighter {
 
 		$code = preg_replace( '#<pre [^>]+>([^<]+)?</pre>#', '$1', $content );
 
-		$language = null;
-		if ( isset( $attributes['language'] ) ) {
-			$language = $attributes['language'];
+		// The block doesn't save its language when it's the default one, plain text
+		if ( ! isset( $attributes['language'] ) || '' === $attributes['language'] ) {
+			$attributes['language'] = 'plain';
 		}
-		if ( isset( $this->brushes[ $language ] ) )  {
-			// Undo escaping done by WordPress
+
+		/*
+		 * Undo the escaping done by the editor, but only when shortcode_callback() is going to highlight the code,
+		 * which is when it escapes the code again. The language is checked in the same way as it is there.
+		 */
+		$language = is_string( $attributes['language'] ) ? strtolower( $attributes['language'] ) : '';
+		$decoded  = isset( $this->brushes[ $language ] );
+		if ( $decoded ) {
 			$code = htmlspecialchars_decode( $code );
 		}
 		$code = preg_replace( '/^(\s*https?:)&#0?47;&#0?47;([^\s<>"]+\s*)$/m', '$1//$2', $code );
 
-		$code = $this->shortcode_callback( $attributes, $code, 'code' );
+		// Decoded code is raw, whatever format the post's shortcodes are stored in, so it always has to be escaped
+		$previous_codeformat = $this->codeformat;
+		if ( $decoded ) {
+			$this->codeformat = 1;
+		}
+		try {
+			$code = $this->shortcode_callback( $attributes, $code, 'code' );
+		} finally {
+			$this->codeformat = $previous_codeformat;
+		}
 
-		return '<div class="wp-block-syntaxhighlighter-code ' . esc_attr( join( ' ', $classnames ) ) . '">' . $code . '</div>';
+		return '<div class="wp-block-syntaxhighlighter-code ' . esc_attr( implode( ' ', $classnames ) ) . '">' . $code . '</div>';
 	}
 
 	// Add the custom TinyMCE plugin which wraps plugin shortcodes in <pre> in TinyMCE
 	function add_tinymce_plugin( $plugins ) {
-		global $tinymce_version;
-
 		add_action( 'admin_print_footer_scripts', array( $this, 'output_shortcodes_for_tinymce' ), 9 );
 
-		if ( substr( $tinymce_version, 0, 1 ) < 4 ) {
-			$plugins['syntaxhighlighter'] = plugins_url( 'syntaxhighlighter_mce.js', __FILE__ );
-		} else {
-			$plugins['syntaxhighlighter'] = add_query_arg( 'ver', $this->pluginver, plugins_url( 'syntaxhighlighter_mce-4.js', __FILE__ ) );
-			wp_enqueue_script( 'syntaxhighlighter', plugins_url( 'syntaxhighlighter.js', __FILE__ ), array(), false, true );
-		}
+		$plugins['syntaxhighlighter'] = add_query_arg( 'ver', $this->pluginver, plugins_url( 'syntaxhighlighter_mce-4.js', __FILE__ ) );
+		wp_enqueue_script( 'syntaxhighlighter', plugins_url( 'syntaxhighlighter.js', __FILE__ ), array(), $this->pluginver, true );
 
 		return $plugins;
 	}
@@ -626,20 +648,64 @@ class SyntaxHighlighter {
 
 
 	/**
-	 * Returns all shortcodes not handled by SyntaxHighlighter unchanged, so they
-	 * can be processed by their original handlers after SyntaxHighlighter has
-	 * run.
+	 * Leaves this plugin's shortcodes in the content exactly as they were written, unless they have code to highlight.
+	 *
+	 * All of this plugin's shortcodes are registered with a placeholder callback, so that WordPress knows about them.
+	 * Many of them are short language names, such as `[c]` and `[go]`. Without this, any text that looks like one of
+	 * them would be replaced with the nothing that the placeholder returns. It's left alone in two cases:
+	 *
+	 * - When someone other than this plugin is parsing shortcodes, such as do_shortcode() running on the post content.
+	 *   By then this plugin has turned all of the code into HTML, so anything that is left isn't code.
+	 * - When there's a tag without a closing tag, such as the `[c]` in `data[c]`. There's no code to highlight in it.
+	 *   WordPress does pair such a tag with a closing tag of the same name later in the content, if there is one.
+	 *
+	 * A shortcode with one of these names that another plugin has registered is none of this plugin's business.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param false|string $output The shortcode's output, or false to have the shortcode's callback make it.
+	 * @param string       $tag    The name of the shortcode.
+	 * @param array|string $attr   The shortcode's attributes.
+	 * @param array        $m      The regular expression match for the shortcode.
+	 *
+	 * @return false|string The shortcode as it was written, or $output.
+	 */
+	public function leave_shortcodes_as_written( $output, $tag, $attr, $m ) {
+		global $shortcode_tags;
+
+		// Another filter has already decided what this shortcode's output is
+		if ( false !== $output ) {
+			return $output;
+		}
+
+		// While this plugin parses its shortcodes, they are the only ones registered
+		if ( $this->parsing_shortcodes ) {
+			// What the match is when there is no closing tag. "[/tag]" can't be searched for, as it can be in an attribute.
+			$without_closing_tag = $m[1] . '[' . $m[2] . $m[3] . $m[4] . ']' . $m[6];
+
+			return ( $m[0] === $without_closing_tag ) ? $m[0] : $output;
+		}
+
+		// Otherwise, only the placeholders are this plugin's. Another plugin may have replaced one with a shortcode of its own.
+		if ( ! isset( $shortcode_tags[ $tag ] ) || '__return_empty_string' !== $shortcode_tags[ $tag ] || ! in_array( $tag, $this->shortcodes, true ) ) {
+			return $output;
+		}
+
+		return $m[0];
+	}
+
+	/**
+	 * No longer used. Shortcodes that aren't this plugin's are no longer registered while this plugin parses its own.
+	 *
+	 * @deprecated 3.7.4
 	 *
 	 * @param mixed $output The shortcode's returned value (false by default).
-	 * @param string $tag The name of the shortcode.
-	 * @param array|null $attr The shortcode attributes.
-	 * @param array $m Regular expression match array.
-	 * @return string|false Return the matched shortcode as-is for all shortcodes not handled by SyntaxHighlighter, returns $output otherwise.
+	 *
+	 * @return mixed $output, unchanged.
 	 */
-	function pre_do_shortcode_shortcode_hack_skip_others( $output, $tag, $attr, $m ) {
-		if ( ! in_array( $tag, $this->shortcodes, true ) ) {
-			return $m[0];
-		}
+	public function pre_do_shortcode_shortcode_hack_skip_others( $output ) {
+		_deprecated_function( __METHOD__, '3.7.4' );
+
 		return $output;
 	}
 
@@ -654,11 +720,10 @@ class SyntaxHighlighter {
 	 *
 	 * First we need to clear out all existing shortcodes, then register
 	 * just this plugin's ones, process them, and then restore the original
-	 * list of shortcodes. Additionally, we have to add another hack to other
-	 * shortcodes, such as [gallery], to return the entire shortcode string as
-	 * it appears in the original content to allow SyntaxHighlighter's shortcode
-	 * strings (e.g., [c]) be used within other shortcodes without interference
-	 * from SyntaxHighlighter.
+	 * list of shortcodes. Other shortcodes aren't registered while that happens,
+	 * so they are left as they are, and code inside of them is still processed.
+	 * Tags that only look like this plugin's shortcodes, such as the [c] in
+	 * data[c], are left alone by SyntaxHighlighter::leave_shortcodes_as_written().
 	 *
 	 * To make matters more complicated, if someone has done [[code]foo[/code]]
 	 * in order to display the shortcode (not render it), then do_shortcode()
@@ -685,8 +750,9 @@ class SyntaxHighlighter {
 			return $content;
 		}
 
-		// Backup current registered shortcodes and clear them all out (we do not backup our own, because we will add and parse them below)
-		$orig_shortcode_tags = array_diff_key( $shortcode_tags, array_flip( $this->shortcodes ) );
+		// Backup current registered shortcodes and clear them all out
+		$orig_shortcode_tags = $shortcode_tags;
+		$was_parsing         = $this->parsing_shortcodes;
 		remove_all_shortcodes();
 
 		// Register all of this plugin's shortcodes
@@ -694,15 +760,33 @@ class SyntaxHighlighter {
 			add_shortcode( $shortcode, $callback );
 		}
 
-		// Register all other shortcodes, ensuring their content remains unchanged using yet another hack.
-		foreach ( $orig_shortcode_tags as $shortcode_tagname => $shortcode ) {
-			add_shortcode( $shortcode_tagname, '__return_empty_string' );
-		}
-		add_filter( 'pre_do_shortcode_tag', array( $this, 'pre_do_shortcode_shortcode_hack_skip_others' ), 10, 4 );
+		$this->parsing_shortcodes = true;
 
+		try {
+			$content = $this->parse_registered_shortcodes( $content, $ignore_html );
+		} finally {
+			// Put the original shortcodes back, including this plugin's placeholders
+			$shortcode_tags           = $orig_shortcode_tags; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+			$this->parsing_shortcodes = $was_parsing;
+		}
+
+		return $content;
+	}
+
+
+	/**
+	 * Parses the shortcodes that are registered right now, which are only this plugin's ones.
+	 *
+	 * @since 3.7.4
+	 *
+	 * @param string $content     The post content.
+	 * @param bool   $ignore_html When true, shortcodes inside HTML elements will be skipped.
+	 *
+	 * @return string The filtered content.
+	 */
+	private function parse_registered_shortcodes( $content, $ignore_html ) {
 		$regex = '/' . get_shortcode_regex() . '/';
 
-		// Parse the shortcodes (only this plugins's are registered)
 		if ( $ignore_html ) {
 			// Extra escape escaped shortcodes because do_shortcode_tag() called by do_shortcode() is going to strip a pair of square brackets when it runs
 			$content = preg_replace_callback(
@@ -723,10 +807,6 @@ class SyntaxHighlighter {
 				$content
 			);
 		}
-
-		// Put the original shortcodes back, and remove the hacky pre_do_shortcode_tag filter
-		$shortcode_tags = $orig_shortcode_tags;
-		remove_filter('pre_do_shortcode_tag', array($this, 'pre_do_shortcode_shortcode_hack_skip_others'), 10);
 
 		return $content;
 	}
@@ -790,7 +870,7 @@ class SyntaxHighlighter {
 
 	// HTML entity encode the contents of shortcodes
 	function encode_shortcode_contents( $content ) {
-		return $this->shortcode_hack( $content, array( $this, 'encode_shortcode_contents_callback' ), false );
+		return $this->transform_shortcode_contents( $content, array( $this, 'encode_code' ) );
 	}
 
 
@@ -823,24 +903,90 @@ class SyntaxHighlighter {
 
 	// HTML entity decode the contents of shortcodes
 	function decode_shortcode_contents( $content ) {
-		return $this->shortcode_hack( $content, array( $this, 'decode_shortcode_contents_callback' ), false );
+		return $this->transform_shortcode_contents( $content, array( $this, 'decode_code' ) );
+	}
+
+
+	/**
+	 * Runs a function on the code inside each of this plugin's shortcodes, and leaves everything else as it was written.
+	 *
+	 * The opening tag is never rebuilt. Attribute values can hold text such as "\x5d" that WordPress unescapes when it
+	 * parses them, so writing a tag back out from its parsed attributes can move where the tag ends. Then the code
+	 * that was decoded for editing ends up outside the shortcode when it's saved, and is saved without being encoded.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string   $content   The content, such as a post or a comment.
+	 * @param callable $transform Takes the code inside a shortcode and returns what to replace it with.
+	 *
+	 * @return string The content with the code in this plugin's shortcodes transformed.
+	 */
+	private function transform_shortcode_contents( $content, $transform ) {
+		// Regex is slow. Let's do some strpos() checks first.
+		if ( ! $this->string_has_shortcodes( $content, $this->shortcodes ) ) {
+			return $content;
+		}
+
+		return preg_replace_callback(
+			'/' . get_shortcode_regex( $this->shortcodes ) . '/',
+			function ( $m ) use ( $transform ) {
+				$opening_tag = $m[1] . '[' . $m[2] . $m[3] . $m[4] . ']';
+
+				// An escaped shortcode, such as [[code]...[/code]], is text. So is a tag without a closing tag.
+				if ( ( '[' === $m[1] && ']' === $m[6] ) || $m[0] === $opening_tag . $m[6] ) {
+					return $m[0];
+				}
+
+				return $opening_tag . call_user_func( $transform, $m[5] ) . '[/' . $m[2] . ']' . $m[6];
+			},
+			$content
+		);
+	}
+
+
+	/**
+	 * HTML entity encodes code so that it can be saved, such as by a user who can't post HTML.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string $code The code as it was typed.
+	 *
+	 * @return string The encoded code.
+	 */
+	private function encode_code( $code ) {
+		// The flags are PHP 8.1's defaults. Older versions of PHP leave single quotes alone without them.
+		$this->encoded = true;
+
+		return str_replace( array_keys( $this->specialchars ), array_values( $this->specialchars ), htmlspecialchars( $code, ENT_QUOTES | ENT_SUBSTITUTE ) );
+	}
+
+
+	/**
+	 * Reverses SyntaxHighlighter::encode_code(), so that the code can be edited.
+	 *
+	 * @since 3.7.5
+	 *
+	 * @param string $code The encoded code.
+	 *
+	 * @return string The code as it was typed.
+	 */
+	private function decode_code( $code ) {
+		return str_replace( array_values( $this->specialchars ), array_keys( $this->specialchars ), htmlspecialchars_decode( $code, ENT_QUOTES ) );
 	}
 
 
 	// The callback function for SyntaxHighlighter::encode_shortcode_contents()
+	// No longer used: it rebuilds the opening tag. Use SyntaxHighlighter::encode_shortcode_contents().
 	function encode_shortcode_contents_callback( $atts, $code = '', $tag = false ) {
-		$this->encoded = true;
-		$code = str_replace( array_keys( $this->specialchars ), array_values( $this->specialchars ), htmlspecialchars( $code ) );
-		return '[' . $tag . $this->atts2string( $atts ) . "]{$code}[/$tag]";
+		return '[' . $tag . $this->atts2string( $atts ) . ']' . $this->encode_code( $code ) . "[/$tag]";
 	}
 
 
 	// The callback function for SyntaxHighlighter::decode_shortcode_contents()
-	// Shortcode attribute values need to not be quoted with TinyMCE disabled for some reason (weird bug)
+	// No longer used: it rebuilds the opening tag. Use SyntaxHighlighter::decode_shortcode_contents().
 	function decode_shortcode_contents_callback( $atts, $code = '', $tag = false ) {
 		$quotes = ( user_can_richedit() ) ? true : false;
-		$code = str_replace( array_values( $this->specialchars ), array_keys( $this->specialchars ), htmlspecialchars_decode( $code ) );
-		return '[' . $tag . $this->atts2string( $atts, $quotes ) . "]{$code}[/$tag]";
+		return '[' . $tag . $this->atts2string( $atts, $quotes ) . ']' . $this->decode_code( $code ) . "[/$tag]";
 	}
 
 
@@ -884,7 +1030,7 @@ class SyntaxHighlighter {
 	// Run SyntaxHighlighter::decode_shortcode_contents_callback() on the contents of the text widget form
 	function widget_text_form( $instance, $widgetclass ) {
 		if ( 'text' == $widgetclass->id_base && ! empty( $instance['syntaxhighlighter_encoded'] ) ) {
-			$instance['text'] = $this->shortcode_hack( $instance['text'], array( $this, 'decode_shortcode_contents_callback' ) );
+			$instance['text'] = $this->decode_shortcode_contents( $instance['text'] );
 		}
 
 		return $instance;
@@ -1162,13 +1308,31 @@ class SyntaxHighlighter {
 ?>	SyntaxHighlighter.all();
 
 	// Infinite scroll support
-	if ( typeof( jQuery ) !== 'undefined' ) {
-		jQuery( function( $ ) {
-			$( document.body ).on( 'post-load', function() {
+	( function() {
+		var highlightQueued = false;
+
+		// Jetpack triggers both of the events below for the same posts, so only highlight once for them
+		function highlightNewPosts() {
+			if ( highlightQueued ) {
+				return;
+			}
+
+			highlightQueued = true;
+			setTimeout( function() {
+				highlightQueued = false;
 				SyntaxHighlighter.highlight();
+			}, 0 );
+		}
+
+		document.addEventListener( 'is.post-load', highlightNewPosts );
+
+		// Older versions of Jetpack, and some themes, only trigger the jQuery event
+		if ( typeof( jQuery ) !== 'undefined' ) {
+			jQuery( function( $ ) {
+				$( document.body ).on( 'post-load', highlightNewPosts );
 			} );
-		} );
-	}
+		}
+	} )();
 </script>
 <?php
 
@@ -1193,6 +1357,56 @@ class SyntaxHighlighter {
 		}
 
 		return $atts;
+	}
+
+
+	/**
+	 * Turns a list of line numbers and line ranges, such as "2,5-10,12", into a list of line numbers.
+	 *
+	 * Ranges are limited to the lines the code actually has. Otherwise a range such as "1-99999999"
+	 * would use up all of the available memory, and anyone who can leave a comment can use the shortcode.
+	 *
+	 * @since 3.7.3
+	 *
+	 * @param string $value      Comma-separated line numbers and line ranges.
+	 * @param int    $first_line The number of the first line of code.
+	 * @param int    $last_line  The number of the last line of code.
+	 *
+	 * @return string Comma-separated line numbers.
+	 */
+	public function expand_highlight_ranges( $value, $first_line, $last_line ) {
+		$highlights = array();
+		$ranges     = array();
+
+		foreach ( explode( ',', $value ) as $line ) {
+			if ( false === strpos( $line, '-' ) ) {
+				$highlights[] = (int) $line;
+				continue;
+			}
+
+			list( $range_start, $range_end ) = array_map( 'intval', explode( '-', $line ) );
+			if ( ! $range_start || ! $range_end || $range_end <= $range_start ) {
+				continue;
+			}
+
+			$ranges[] = array( max( $range_start, $first_line ), min( $range_end, $last_line ) );
+		}
+
+		// Go through the ranges in order, so that each line is only visited once no matter how many ranges overlap
+		sort( $ranges );
+		$next_line = $first_line;
+		foreach ( $ranges as $range ) {
+			for ( $i = max( $range[0], $next_line ); $i <= $range[1]; $i++ ) {
+				$highlights[] = $i;
+			}
+
+			$next_line = max( $next_line, $range[1] + 1 );
+		}
+
+		$highlights = array_unique( $highlights );
+		natsort( $highlights );
+
+		return implode( ',', $highlights );
 	}
 
 
@@ -1251,24 +1465,27 @@ class SyntaxHighlighter {
 		else {
 			$atts = $this->attributefix( $atts );
 
-			// Check for the "language" attribute
-			if ( false !== $atts['language'] )
+			if ( false !== $atts['language'] ) {
+				// Check for the "language" attribute
 				$lang = $atts['language'];
-
-			// Check for the "lang" attribute
-			elseif ( false !== $atts['lang'] )
+			} elseif ( false !== $atts['lang'] ) {
+				// Check for the "lang" attribute
 				$lang = $atts['lang'];
-
-			// Default to plain text
-			else
+			} elseif ( false !== $atts['type'] && isset( $this->brushes[ strtolower( $atts['type'] ) ] ) ) {
+				// Check for the "type" attribute, but only use it when it's a language we know
+				$lang = $atts['type'];
+			} else {
+				// Default to plain text
 				$lang = 'text';
+			}
 
 			// All language aliases are lowercase
 			$lang = strtolower( $lang );
 
 			// Validate passed attribute
 			if ( ! isset( $this->brushes[ $lang ] ) ) {
-				return $code;
+				// Never return the code unescaped: render_block() may have already decoded it.
+				return esc_html( $code );
 			}
 		}
 
@@ -1322,7 +1539,23 @@ class SyntaxHighlighter {
 			'quick-code'       => 'boolean',
 		) );
 
+		// The largest numbers that make sense for these parameters
+		$integer_limits = array(
+			'font-size'        => 1000, // A percentage
+			'pad-line-numbers' => 20,   // The number of digits line numbers are padded to
+			'tab-size'         => 32,   // The number of spaces a tab is replaced with
+		);
+
+		// Parameters whose values are sanitized in their own way below
+		$sanitized_parameters = array( 'class-name', 'pad-line-numbers' );
+
 		$title = '';
+
+		// The numbers of the first and last lines of code, which line ranges to highlight are limited to
+		$line_breaks = (int) preg_match_all( '/\r\n|\r|\n/', $code );
+		$first_line  = (int) ( ( false !== $atts['firstline'] ) ? $atts['firstline'] : $this->settings['firstline'] );
+		$first_line  = min( $first_line, PHP_INT_MAX - $line_breaks - 1 ); // Keeps the line numbers below from overflowing
+		$last_line   = $first_line + $line_breaks;
 
 		// Sanitize configuration parameters and such
 		foreach ( $atts as $key => $value ) {
@@ -1356,6 +1589,11 @@ class SyntaxHighlighter {
 					break;
 			}
 
+			// The highlighter scripts loop this many times in the visitor's browser, so keep these numbers reasonable
+			if ( isset( $integer_limits[ $key ] ) && is_int( $value ) ) {
+				$value = max( 0, min( $integer_limits[ $key ], $value ) );
+			}
+
 			// Sanitize the "classname" parameter
 			if ( 'class-name' == $key )
 				$value = "'" . trim( preg_replace( '/[^a-zA-Z0-9 _-]/i', '', $value ) ) . "'";
@@ -1363,12 +1601,13 @@ class SyntaxHighlighter {
 			// Special sanitization for "pad-line-numbers"
 			if ( 'pad-line-numbers' == $key ) {
 				$value = strtolower( $value );
-				if ( 'true' === $value || '1' === $value )
+				if ( 'true' === $value || '1' === $value ) {
 					$value = 'true';
-				elseif ( 'false' === $value || '0' === $value )
+				} elseif ( 'false' === $value || '0' === $value ) {
 					$value = 'false';
-				else
-					$value = (int) $value;
+				} else {
+					$value = max( 0, min( $integer_limits[ $key ], (int) $value ) );
+				}
 			}
 
 			// Add % sign to "font-size"
@@ -1384,26 +1623,7 @@ class SyntaxHighlighter {
 				if ( false === strpos( $value, ',' ) && false === strpos( $value, '-' ) ) {
 					$value = (int) $value;
 				} else {
-					$lines = explode( ',', $value );
-					$highlights = array();
-
-					foreach ( $lines as $line ) {
-						// Line range
-						if ( false !== strpos( $line, '-' ) ) {
-							list( $range_start, $range_end ) = array_map( 'intval', explode( '-', $line ) );
-							if ( ! $range_start || ! $range_end || $range_end <= $range_start )
-								continue;
-
-							for ( $i = $range_start; $i <= $range_end; $i++ )
-								$highlights[] = $i;
-						} else {
-							$highlights[] = (int) $line;
-						}
-					}
-
-					natsort( $highlights );
-
-					$value = implode( ',', $highlights );
+					$value = $this->expand_highlight_ranges( $value, $first_line, $last_line );
 				}
 
 				if ( empty( $value ) )
@@ -1414,16 +1634,29 @@ class SyntaxHighlighter {
 				continue;
 			}
 
-			// Don't allow HTML in the title parameter
-			if ( 'title' == $key ) {
+			/*
+			 * The title is free text, so it's only ever passed in the title attribute, which is where the highlighter
+			 * scripts read it from. They read anything in the class that looks like "name: value" as a parameter,
+			 * so text in there could set any parameter to any value.
+			 */
+			if ( 'title' === $key ) {
+				// Don't allow HTML in the title parameter
 				$value = strip_tags( html_entity_decode( strip_tags( $value ) ) );
+
+				// Not for feeds
+				if ( '' !== $value && ! is_feed() ) {
+					$title = ' title="' . esc_attr( $value ) . '"';
+				}
+
+				continue;
+			}
+
+			// Any other parameter can only have a single word as its value, for the same reason. Anything else is ditched.
+			if ( ! in_array( $key, $sanitized_parameters, true ) && ! preg_match( '/^[\w%#-]+$/D', (string) $value ) ) {
+				continue;
 			}
 
 			$params[] = "$key: $value;";
-
-			// Set the title variable if the title parameter is set (but not for feeds)
-			if ( 'title' == $key && ! is_feed() )
-				$title = ' title="' . esc_attr( $value ) . '"';
 		}
 
 		$code = ( false === strpos( $code, '<' ) && false === strpos( $code, '>' ) && 2 == $this->get_code_format( $post ) ) ? strip_tags( $code ) : htmlspecialchars( $code );
