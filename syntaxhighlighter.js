@@ -81,29 +81,41 @@
 				return '\n' + restoreTags( unescapeTags( shortcode ) ) + '\n';
 			} );
 		},
-		afterWpautop: function( event, obj ) {
-			if ( obj.data && obj.data.indexOf( '[' ) === -1 ) {
+		// Switching from the Text tab to the Visual tab formats the content, which would add <p> and <br>
+		// tags to code. So each block of code is swapped for a placeholder before formatting, and put back
+		// as it was typed afterwards. WordPress passes the same object to both events.
+		// A placeholder is plain text, so the content around it is formatted just as it would be around the code.
+		beforeWpautop: function( event, obj ) {
+			if ( ! obj.data || obj.data.indexOf( '[' ) === -1 ) {
 				return;
 			}
 
-			const unfilteredCodes = [];
-			let i = 0;
+			const codes = [];
+			const id = Math.random().toString( 36 ).slice( 2 );
 
-			replaceCode( obj.unfiltered, function( match ) {
-				unfilteredCodes.push( match );
-				return match;
+			obj.data = replaceCode( obj.data, function( match, shortcode ) {
+				codes.push( match );
+				return match.replace( shortcode, function() {
+					return `syntaxhighlighter-${ id }-${ codes.length - 1 }-`;
+				} );
 			} );
 
-			obj.data = replaceCode( obj.data, function( match ) {
-				// Replace by the unfiltered code piece.
-				const unfilteredCode = unfilteredCodes[ i++ ];
+			obj.syntaxhighlighterCodes = { id: id, codes: codes };
+		},
+		afterWpautop: function( event, obj ) {
+			const saved = obj.syntaxhighlighterCodes;
 
-				// Formatting the content can make code appear that wasn't there before.
-				if ( unfilteredCode === undefined ) {
-					return match;
-				}
+			if ( ! saved ) {
+				return;
+			}
 
-				return `<pre>${ preserveTags( unfilteredCode ) }</pre>`;
+			delete obj.syntaxhighlighterCodes;
+
+			// Code that formatting makes, such as by joining "[co" and "de]" across a line break, has no placeholder, so it's left as it is.
+			const placeholder = new RegExp( `(?:<pre>\\s*)?syntaxhighlighter-${ saved.id }-(\\d+)-(?:\\s*<\\/pre>)?`, 'g' );
+
+			obj.data = obj.data.replace( placeholder, function( match, index ) {
+				return `<pre>${ preserveTags( saved.codes[ index ] ) }</pre>`;
 			} );
 		},
 		documentReady: function() {
@@ -118,6 +130,7 @@
 	};
 
 	$DOC.on( 'afterPreWpautop.syntaxhighlighter', events.afterPreWpautop );
+	$DOC.on( 'beforeWpautop.syntaxhighlighter', events.beforeWpautop );
 	$DOC.on( 'afterWpautop.syntaxhighlighter', events.afterWpautop );
 	$DOC.ready( events.documentReady );
 }( window.jQuery ) );
