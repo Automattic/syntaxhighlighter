@@ -125,3 +125,26 @@ test( 'Text to Visual leaves code that is only in the formatted content as it is
 	loadEditorScript().afterWpautop( {}, obj );
 	assert.equal( obj.data, '<p><pre>[code]a[/code]</pre></p>\n<p>[code]b[/code]</p>' );
 } );
+
+/**
+ * WordPress's formatting joins "[co" and "de]" across the line break, which makes a new block of code.
+ * Pairing blocks by position gave the new block B's code, so A was lost and B appeared twice.
+ * The formatted content in these tests is what WordPress's wp.editor.autop() returns for the original.
+ */
+test( 'Text to Visual does not give code that formatting made the code of another block', () => {
+	const obj = {
+		unfiltered: '[code]a[/code]\n\n<object>[co\nde]A[/code]</object>\n\n[code]B[/code]',
+		data: '<p>[code]a[/code]</p>\n<p><object>[code]A[/code]</object></p>\n<p>[code]B[/code]</p>\n',
+	};
+	loadEditorScript().afterWpautop( {}, obj );
+	assert.equal( obj.data, '<p><pre>[code]a[/code]</pre></p>\n<p><object>[code]A[/code]</object></p>\n<p><pre>[code]B[/code]</pre></p>\n' );
+} );
+
+test( 'Text to Visual gives back code that formatting added tags and line breaks to', () => {
+	const obj = {
+		unfiltered: '[code]a\nb\n\nc <div>d</div>[/code]\n\n[php]x[/php]',
+		data: '<p>[code]a<br />\nb</p>\n<p>c </p>\n<div>d</div>\n<p>[/code]</p>\n<p>[php]x[/php]</p>\n',
+	};
+	loadEditorScript().afterWpautop( {}, obj );
+	assert.equal( obj.data, '<p><pre>[code]a\nb\n\nc <div>d</div>[/code]</pre></p>\n<p><pre>[php]x[/php]</pre></p>\n' );
+} );

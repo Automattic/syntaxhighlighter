@@ -67,6 +67,11 @@
 		return replaceTagsToPreserve( code, RESTORE );
 	}
 
+	// The text of some code without its tags and white space, which formatting the content adds to and removes.
+	function textOf( code ) {
+		return code.replace( /<[^>]*>/g, '' ).replace( /\s+/g, '' );
+	}
+
 	function unescapeTags( code ) {
 		return code.replace( /&lt;/g, '<' ).replace( /&gt;/g, '>' ).replace( /&amp;/g, '&' );
 	}
@@ -87,23 +92,27 @@
 			}
 
 			const unfilteredCodes = [];
-			let i = 0;
+			let next = 0;
 
-			replaceCode( obj.unfiltered, function( match ) {
-				unfilteredCodes.push( match );
+			replaceCode( obj.unfiltered, function( match, shortcode ) {
+				unfilteredCodes.push( { match: match, text: textOf( shortcode ) } );
 				return match;
 			} );
 
-			obj.data = replaceCode( obj.data, function( match ) {
-				// Replace by the unfiltered code piece.
-				const unfilteredCode = unfilteredCodes[ i++ ];
+			obj.data = replaceCode( obj.data, function( match, shortcode ) {
+				// Formatting adds tags and line breaks to code, so give it back the code as it was typed.
+				// Formatting can also make code that wasn't there before. It has no code of its own to get back,
+				// so only use code whose text is the same, and leave the rest as it is.
+				const text = textOf( shortcode );
 
-				// Formatting the content can make code appear that wasn't there before.
-				if ( unfilteredCode === undefined ) {
-					return match;
+				for ( let i = next; i < unfilteredCodes.length; i++ ) {
+					if ( unfilteredCodes[ i ].text === text ) {
+						next = i + 1;
+						return `<pre>${ preserveTags( unfilteredCodes[ i ].match ) }</pre>`;
+					}
 				}
 
-				return `<pre>${ preserveTags( unfilteredCode ) }</pre>`;
+				return match;
 			} );
 		},
 		documentReady: function() {
