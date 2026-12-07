@@ -20,4 +20,10 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 		$this->assertStringContainsString( "document.addEventListener( 'is.post-load', highlightNewPosts );", $output );
 		$this->assertStringContainsString( "$( document.body ).on( 'post-load', highlightNewPosts );", $output );
 	}
+
+	public function test_jscript_brush_version_includes_plugin_version() {
+		$version = wp_scripts()->registered['syntaxhighlighter-brush-jscript']->ver;
+
+		$this->assertStringEndsWith( '-' . SYNTAXHIGHLIGHTER_VERSION, $version );
+	}
 }
