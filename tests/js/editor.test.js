@@ -10,6 +10,7 @@ const assert = require( 'node:assert/strict' );
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const vm = require( 'node:vm' );
+const autop = require( './wp-autop.js' );
 
 const root = path.join( __dirname, '..', '..' );
 const shortcodes = 'sourcecode|source|code|php|c';
@@ -39,6 +40,21 @@ function loadTinyMcePlugin() {
 		handler( event );
 		return event.content;
 	};
+}
+
+/**
+ * Switching from the Text tab to the Visual tab. This is what WordPress's wp.editor.autop() does:
+ * it fires beforeWpautop, formats the content, then fires afterWpautop with the same object.
+ */
+function textToVisual( content ) {
+	const handlers = loadEditorScript();
+	const obj = { data: content, unfiltered: content };
+	if ( handlers.beforeWpautop ) {
+		handlers.beforeWpautop( {}, obj );
+	}
+	obj.data = autop( obj.data );
+	handlers.afterWpautop( {}, obj );
+	return obj.data;
 }
 
 // Switching from the Visual tab to the Text tab, and saving from the Visual tab.
@@ -85,12 +101,24 @@ test( 'the Visual editor wraps code in <pre> and encodes it', () => {
 } );
 
 test( 'Text to Visual keeps each block of code as it was typed', () => {
-	const obj = {
-		unfiltered: '[[code]<i>[/code]]\n\n[php]<p>x</p>[/php]',
-		data: '<p>[[code]<i>[/code]]</p>\n<p>[php]<p>x</p>[/php]</p>',
-	};
-	loadEditorScript().afterWpautop( {}, obj );
-	assert.equal( obj.data, '<p>[[code]<i>[/code]]</p>\n<p><pre>[php]<wp-p>x</wp-p>[/php]</pre></p>' );
+	assert.equal(
+		textToVisual( '[[code]<i>[/code]]\n\n[php]<p>x</p>[/php]' ),
+		'<p>[[code]<i>[/code]]</p>\n<p><pre>[php]<wp-p>x</wp-p>[/php]</pre></p>\n'
+	);
+} );
+
+test( 'Text to Visual keeps code that formatting adds tags and line breaks to', () => {
+	assert.equal(
+		textToVisual( '[code]a\nb\n\nc <div>d</div>[/code]\n\n[php]x[/php]' ),
+		'<p><pre>[code]a\nb\n\nc <div>d</div>[/code]</pre></p>\n<p><pre>[php]x[/php]</pre></p>\n'
+	);
+} );
+
+test( 'Text to Visual keeps code with a "<" and a blank line in it', () => {
+	assert.equal(
+		textToVisual( '[code]if (a<b)\n\nstd::cout << x;[/code]' ),
+		'<p><pre>[code]if (a<b)\n\nstd::cout << x;[/code]</pre></p>\n'
+	);
 } );
 
 /**
@@ -99,12 +127,7 @@ test( 'Text to Visual keeps each block of code as it was typed', () => {
  * in the formatted content but not in the original, and switching to the Visual tab failed.
  */
 test( 'Text to Visual works with brackets around the <pre> that code is in', () => {
-	const obj = {
-		unfiltered: '[<pre>[code]sample[/code]</pre>]',
-		data: '<p>[</p>\n<pre>[code]sample[/code]</pre>\n<p>]</p>\n',
-	};
-	loadEditorScript().afterWpautop( {}, obj );
-	assert.equal( obj.data, '<p>[</p>\n<pre><pre>[code]sample[/code]</pre></pre>\n<p>]</p>\n' );
+	assert.equal( textToVisual( '[<pre>[code]sample[/code]</pre>]' ), '<p>[</p>\n<pre><pre>[code]sample[/code]</pre></pre>\n<p>]</p>\n' );
 } );
 
 for ( const tag of [ 'p', 'pre' ] ) {
@@ -117,34 +140,20 @@ test( 'Visual to Text does not turn code in a <pre> with brackets around it into
 	assert.equal( visualToText( '[<pre>[code]&lt;b&gt;[/code]</pre>]' ), '[\n[code]<b>[/code]\n]' );
 } );
 
-test( 'Text to Visual leaves code that is only in the formatted content as it is', () => {
-	const obj = {
-		unfiltered: '[code]a[/code]',
-		data: '<p>[code]a[/code]</p>\n<p>[code]b[/code]</p>',
-	};
-	loadEditorScript().afterWpautop( {}, obj );
-	assert.equal( obj.data, '<p><pre>[code]a[/code]</pre></p>\n<p>[code]b[/code]</p>' );
-} );
-
 /**
  * WordPress's formatting joins "[co" and "de]" across the line break, which makes a new block of code.
  * Pairing blocks by position gave the new block B's code, so A was lost and B appeared twice.
- * The formatted content in these tests is what WordPress's wp.editor.autop() returns for the original.
  */
-test( 'Text to Visual does not give code that formatting made the code of another block', () => {
-	const obj = {
-		unfiltered: '[code]a[/code]\n\n<object>[co\nde]A[/code]</object>\n\n[code]B[/code]',
-		data: '<p>[code]a[/code]</p>\n<p><object>[code]A[/code]</object></p>\n<p>[code]B[/code]</p>\n',
-	};
-	loadEditorScript().afterWpautop( {}, obj );
-	assert.equal( obj.data, '<p><pre>[code]a[/code]</pre></p>\n<p><object>[code]A[/code]</object></p>\n<p><pre>[code]B[/code]</pre></p>\n' );
+test( 'Text to Visual leaves code that formatting made as it is', () => {
+	assert.equal(
+		textToVisual( '[code]a[/code]\n\n<object>[co\nde]A[/code]</object>\n\n[code]B[/code]' ),
+		'<p><pre>[code]a[/code]</pre></p>\n<p><object>[code]A[/code]</object></p>\n<p><pre>[code]B[/code]</pre></p>\n'
+	);
 } );
 
-test( 'Text to Visual gives back code that formatting added tags and line breaks to', () => {
-	const obj = {
-		unfiltered: '[code]a\nb\n\nc <div>d</div>[/code]\n\n[php]x[/php]',
-		data: '<p>[code]a<br />\nb</p>\n<p>c </p>\n<div>d</div>\n<p>[/code]</p>\n<p>[php]x[/php]</p>\n',
-	};
-	loadEditorScript().afterWpautop( {}, obj );
-	assert.equal( obj.data, '<p><pre>[code]a\nb\n\nc <div>d</div>[/code]</pre></p>\n<p><pre>[php]x[/php]</pre></p>\n' );
+test( 'Text to Visual leaves code that formatting made as it is, when its text is the same as another block', () => {
+	assert.equal(
+		textToVisual( '<object>[co\nde]B[/code]</object>\n\n[code]B[/code]' ),
+		'<p><object>[code]B[/code]</object></p>\n<p><pre>[code]B[/code]</pre></p>\n'
+	);
 } );

@@ -67,11 +67,6 @@
 		return replaceTagsToPreserve( code, RESTORE );
 	}
 
-	// The text of some code without its tags and white space, which formatting the content adds to and removes.
-	function textOf( code ) {
-		return code.replace( /<[^>]*>/g, '' ).replace( /\s+/g, '' );
-	}
-
 	function unescapeTags( code ) {
 		return code.replace( /&lt;/g, '<' ).replace( /&gt;/g, '>' ).replace( /&amp;/g, '&' );
 	}
@@ -86,33 +81,41 @@
 				return '\n' + restoreTags( unescapeTags( shortcode ) ) + '\n';
 			} );
 		},
-		afterWpautop: function( event, obj ) {
-			if ( obj.data && obj.data.indexOf( '[' ) === -1 ) {
+		// Switching from the Text tab to the Visual tab formats the content, which would add <p> and <br>
+		// tags to code. So each block of code is swapped for a placeholder before formatting, and put back
+		// as it was typed afterwards. WordPress passes the same object to both events.
+		// A placeholder is plain text, so the content around it is formatted just as it would be around the code.
+		beforeWpautop: function( event, obj ) {
+			if ( ! obj.data || obj.data.indexOf( '[' ) === -1 ) {
 				return;
 			}
 
-			const unfilteredCodes = [];
-			let next = 0;
-
-			replaceCode( obj.unfiltered, function( match, shortcode ) {
-				unfilteredCodes.push( { match: match, text: textOf( shortcode ) } );
-				return match;
-			} );
+			const codes = [];
+			const id = Math.random().toString( 36 ).slice( 2 );
 
 			obj.data = replaceCode( obj.data, function( match, shortcode ) {
-				// Formatting adds tags and line breaks to code, so give it back the code as it was typed.
-				// Formatting can also make code that wasn't there before. It has no code of its own to get back,
-				// so only use code whose text is the same, and leave the rest as it is.
-				const text = textOf( shortcode );
+				codes.push( match );
+				return match.replace( shortcode, function() {
+					return `syntaxhighlighter-${ id }-${ codes.length - 1 }-`;
+				} );
+			} );
 
-				for ( let i = next; i < unfilteredCodes.length; i++ ) {
-					if ( unfilteredCodes[ i ].text === text ) {
-						next = i + 1;
-						return `<pre>${ preserveTags( unfilteredCodes[ i ].match ) }</pre>`;
-					}
-				}
+			obj.syntaxhighlighterCodes = { id: id, codes: codes };
+		},
+		afterWpautop: function( event, obj ) {
+			const saved = obj.syntaxhighlighterCodes;
 
-				return match;
+			if ( ! saved ) {
+				return;
+			}
+
+			delete obj.syntaxhighlighterCodes;
+
+			// Code that formatting makes, such as by joining "[co" and "de]" across a line break, has no placeholder, so it's left as it is.
+			const placeholder = new RegExp( `(?:<pre>\\s*)?syntaxhighlighter-${ saved.id }-(\\d+)-(?:\\s*<\\/pre>)?`, 'g' );
+
+			obj.data = obj.data.replace( placeholder, function( match, index ) {
+				return `<pre>${ preserveTags( saved.codes[ index ] ) }</pre>`;
 			} );
 		},
 		documentReady: function() {
@@ -127,6 +130,7 @@
 	};
 
 	$DOC.on( 'afterPreWpautop.syntaxhighlighter', events.afterPreWpautop );
+	$DOC.on( 'beforeWpautop.syntaxhighlighter', events.beforeWpautop );
 	$DOC.on( 'afterWpautop.syntaxhighlighter', events.afterWpautop );
 	$DOC.ready( events.documentReady );
 }( window.jQuery ) );
