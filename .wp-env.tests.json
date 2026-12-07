@@ -1,0 +1,7 @@
+{
+	"core": null,
+	"plugins": [ "." ],
+	"port": 8891,
+	"testsEnvironment": false,
+	"phpVersion": "8.3"
+}

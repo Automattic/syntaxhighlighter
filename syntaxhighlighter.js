@@ -1,6 +1,29 @@
 ( function( $ ) {
 	const shortcodes = window.syntaxHLcodes || 'sourcecode',
-		regex = new RegExp( '(?:<pre>\\s*)?(\\[(' + shortcodes + ')[^\\]]*\\][\\s\\S]*?\\[\\/\\2\\])(?:\\s*<\\/pre>)?', 'gi' );
+		// The code has to be exactly what the server treats as code, or the HTML that is decoded here is
+		// saved without being encoded again. This is WordPress's get_shortcode_regex() for a shortcode with
+		// a closing tag: case-sensitive, the name can't be followed by a letter, digit, "_" or "-", and a
+		// tag that ends in "/]" closes itself. The same regex is in syntaxhighlighter_mce-4.js.
+		regex = new RegExp( '(?:<pre>\\s*)?(\\[(' + shortcodes + ')(?![\\w-])[^\\]\\/]*(?:\\/(?!\\])[^\\]\\/]*)*\\][^\\[]*(?:\\[(?!\\/\\2\\])[^\\[]*)*\\[\\/\\2\\])(?:\\s*<\\/pre>)?', 'g' );
+
+	/**
+	 * Calls a function for each of this plugin's shortcodes in some content, and replaces the shortcode with what it returns.
+	 * An escaped shortcode, such as [[code]...[/code]], isn't code, so it's left alone, as it is on the server.
+	 *
+	 * @param {string}   content  The editor's content.
+	 * @param {Function} callback Gets the match, including any <pre> around it, and the shortcode.
+	 * @return {string} The content.
+	 */
+	function replaceCode( content, callback ) {
+		return content.replace( regex, function( match, shortcode, tag, offset, string ) {
+			const shortcodeOffset = offset + match.indexOf( shortcode );
+			if ( string.charAt( shortcodeOffset - 1 ) === '[' && string.charAt( shortcodeOffset + shortcode.length ) === ']' ) {
+				return match;
+			}
+
+			return callback( match, shortcode );
+		} );
+	}
 
 	window.syntaxHLescape = {};
 
@@ -54,22 +77,45 @@
 				return;
 			}
 
-			obj.data = obj.data.replace( regex, function( match, shortcode ) {
+			obj.data = replaceCode( obj.data, function( match, shortcode ) {
 				return '\n' + restoreTags( unescapeTags( shortcode ) ) + '\n';
 			} );
 		},
-		afterWpautop: function( event, obj ) {
-			if ( obj.data && obj.data.indexOf( '[' ) === -1 ) {
+		// Switching from the Text tab to the Visual tab formats the content, which would add <p> and <br>
+		// tags to code. So each block of code is swapped for a placeholder before formatting, and put back
+		// as it was typed afterwards. WordPress passes the same object to both events.
+		// A placeholder is plain text, so the content around it is formatted just as it would be around the code.
+		beforeWpautop: function( event, obj ) {
+			if ( ! obj.data || obj.data.indexOf( '[' ) === -1 ) {
 				return;
 			}
 
-			const unfilteredCodes = obj.unfiltered.match( regex );
-			let i = 0;
+			const codes = [];
+			const id = Math.random().toString( 36 ).slice( 2 );
 
-			obj.data = obj.data.replace( regex, function() {
-				// Replace by the unfiltered code piece.
-				const unfilteredCode = unfilteredCodes[ i++ ];
-				return `<pre>${ preserveTags( unfilteredCode ) }</pre>`;
+			obj.data = replaceCode( obj.data, function( match, shortcode ) {
+				codes.push( match );
+				return match.replace( shortcode, function() {
+					return `syntaxhighlighter-${ id }-${ codes.length - 1 }-`;
+				} );
+			} );
+
+			obj.syntaxhighlighterCodes = { id: id, codes: codes };
+		},
+		afterWpautop: function( event, obj ) {
+			const saved = obj.syntaxhighlighterCodes;
+
+			if ( ! saved ) {
+				return;
+			}
+
+			delete obj.syntaxhighlighterCodes;
+
+			// Code that formatting makes, such as by joining "[co" and "de]" across a line break, has no placeholder, so it's left as it is.
+			const placeholder = new RegExp( `(?:<pre>\\s*)?syntaxhighlighter-${ saved.id }-(\\d+)-(?:\\s*<\\/pre>)?`, 'g' );
+
+			obj.data = obj.data.replace( placeholder, function( match, index ) {
+				return `<pre>${ preserveTags( saved.codes[ index ] ) }</pre>`;
 			} );
 		},
 		documentReady: function() {
@@ -84,6 +130,7 @@
 	};
 
 	$DOC.on( 'afterPreWpautop.syntaxhighlighter', events.afterPreWpautop );
+	$DOC.on( 'beforeWpautop.syntaxhighlighter', events.beforeWpautop );
 	$DOC.on( 'afterWpautop.syntaxhighlighter', events.afterWpautop );
 	$DOC.ready( events.documentReady );
 }( window.jQuery ) );
