@@ -18,7 +18,7 @@ const root = path.join( __dirname, '..', '..' );
 const child = `
 const fs = require( 'fs' );
 const { JSDOM } = require( 'jsdom' );
-const { files, brush, code } = JSON.parse( process.argv[ 1 ] );
+const { files, brush, code, selector = 'code.string, code.color2' } = JSON.parse( process.argv[ 1 ] );
 const { window } = new JSDOM( '<!doctype html><body></body>', { runScripts: 'outside-only' } );
 files.forEach( ( file ) => window.eval( fs.readFileSync( file, 'utf8' ) ) );
 const pre = window.document.createElement( 'pre' );
@@ -28,7 +28,7 @@ window.document.body.appendChild( pre );
 const start = Date.now();
 window.SyntaxHighlighter.highlight( {}, pre );
 const ms = Date.now() - start;
-const parts = [ ...window.document.querySelectorAll( 'code.string, code.color2' ) ].map( ( el ) => el.textContent );
+const parts = [ ...window.document.querySelectorAll( selector ) ].map( ( el ) => el.textContent );
 process.stdout.write( JSON.stringify( { ms, parts } ) );
 `;
 
@@ -43,12 +43,13 @@ const libraries = {
  * @param {string[]} files The library and brush files to load.
  * @param {string}   brush The brush alias.
  * @param {string}   code  The code to highlight.
+ * @param {string}   [selector] Which coloured parts to return.
  * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each string or CDATA section.
  */
-function highlight( files, brush, code ) {
+function highlight( files, brush, code, selector ) {
 	const result = spawnSync(
 		process.execPath,
-		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ) ],
+		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code, selector } ) ],
 		{ cwd: root, encoding: 'utf8', timeout: 3000 }
 	);
 
@@ -68,10 +69,17 @@ const brushes = {
 	'v3 PowerShell': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPowerShell.js' ), 'powershell' ],
 	'v2 XML': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushXml.js' ), 'xml' ],
 	'v3 XML': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushXml.js' ), 'xml' ],
+	'v2 Rust': [ libraries.v2( 'third-party-brushes/shBrushRust.js' ), 'rust' ],
+	'v3 Rust': [ libraries.v3( 'third-party-brushes/shBrushRust.js' ), 'rs' ],
 };
 
 // Code that a regex can't finish matching, so it tries every way to split it.
 const unclosed = [
+	[ 'v3 Rust', 'let x = "' + '\\\\.'.repeat( 5000 ) ],
+	[ 'v3 Rust', 'let x = r##"' + '"#'.repeat( 5000 ) ],
+	[ 'v3 Rust', '/* '.repeat( 5000 ) ],
+	[ 'v3 Rust', '/* /*'.repeat( 3000 ) ],
+	[ 'v3 Rust', "'\\u{".repeat( 3000 ) ],
 	[ 'v2 Python', 'x = "' + '.'.repeat( 5000 ) ],
 	[ 'v2 Python', "x = '" + '.'.repeat( 5000 ) ],
 	[ 'v3 Python', 'x = "' + '.'.repeat( 5000 ) ],
@@ -112,4 +120,41 @@ for ( const [ name, code, parts ] of closed ) {
 
 		assert.deepEqual( highlight( files, brush, code ).parts, parts );
 	} );
+}
+
+const rust = [
+	'#![no_std]',
+	'#[cfg(feature = "std")]',
+	'/* outer /* inner */ still a comment */',
+	"// don't \"open\" a string",
+	"fn longest<'a>(x: &'a str, r#type: u8) -> Option<&'a str> {",
+	"    let c = ['x', '\\'', '\\u{7FFF}', '\\x41', '<', b'&'];",
+	'    let s = r#"raw "quoted" // text"#;',
+	'    let n = 0xff_u8 + 1_000i64 + 2.5e-3;',
+	'    if n!=0 { println!("{}", s); }',
+	'    None',
+	'}',
+].join( '\n' );
+
+const rustParts = {
+	comments: [ '/* outer /* inner */ still a comment */', "// don't \"open\" a string" ],
+	string: [ '"std"', "'x'", "'\\''", "'\\u{7FFF}'", "'\\x41'", "'<'", "b'&'", 'r#"raw "quoted" // text"#', '"{}"' ],
+	preprocessor: [ '#![no_std', '#[cfg' ],
+	color1: [ "'a", "'a", "'a" ],
+	color2: [ 'str', 'u8', 'Option', 'str' ],
+	value: [ '0xff_u8', '1_000i64', '2.5e-3', '0' ],
+	functions: [ 'println!' ],
+	keyword: [ 'fn', 'let', 'let', 'let', 'if' ],
+	constants: [ 'None' ],
+};
+
+for ( const name of [ 'v2 Rust', 'v3 Rust' ] ) {
+	for ( const [ css, parts ] of Object.entries( rustParts ) ) {
+		test( `${ name } colours ${ css }`, () => {
+			const [ files, brush ] = brushes[ name ];
+			const result = highlight( files, brush, rust, `code.${ css }` );
+
+			assert.deepEqual( result.parts, parts );
+		} );
+	}
 }
