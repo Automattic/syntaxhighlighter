@@ -177,7 +177,7 @@ class SyntaxHighlighter {
 		wp_register_style( 'syntaxhighlighter-theme-fadetogrey', plugins_url( $this->shfolder . '/styles/shThemeFadeToGrey.css', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_style( 'syntaxhighlighter-theme-midnight',   plugins_url( $this->shfolder . '/styles/shThemeMidnight.css',   __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_style( 'syntaxhighlighter-theme-rdark',      plugins_url( $this->shfolder . '/styles/shThemeRDark.css',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_style( 'syntaxhighlighter-blocks-css',      plugins_url( 'dist/blocks.style.build.css', __FILE__ ), array(),                             $this->agshver );
+		wp_register_style( 'syntaxhighlighter-frontend-css',   plugins_url( 'dist/blocks.style.build.css', __FILE__ ), array(),                             $this->pluginver );
 		// phpcs:enable
 
 		// Create list of brush aliases and map them to their real brushes
@@ -1120,7 +1120,7 @@ class SyntaxHighlighter {
 
 	// Output any needed scripts. This is meant for the footer.
 	function maybe_output_scripts() {
-		global $post, $wp_styles;
+		global $wp_styles;
 
 		if ( 1 == $this->settings['loadallbrushes'] ) {
 			$this->usedbrushes = array_flip( array_values( $this->brushes ) );
@@ -1139,7 +1139,7 @@ class SyntaxHighlighter {
 		// Stylesheets can't be in the footer, so inject them via Javascript
 		echo "<script>\n";
 		echo "	(function(){\n";
-		echo "		var blockcss = document.createElement('link');\n";
+		echo "		var frontendcss = document.createElement('link');\n";
 		echo "		var corecss = document.createElement('link');\n";
 		echo "		var themecss = document.createElement('link');\n";
 
@@ -1147,24 +1147,22 @@ class SyntaxHighlighter {
 			$wp_styles = new WP_Styles();
 		}
 
-		// The block queries its own stylesheet below, so it needs registration data.
-		if ( ! empty( $post->post_content ) && ( has_block( 'syntaxhighlighter/code', $post->post_content ) || has_block( 'core/block', $post->post_content ) ) ) : // Reusable
-			if ( ! empty( $wp_styles->registered['syntaxhighlighter-blocks-css'] ) && ! empty( $wp_styles->registered['syntaxhighlighter-blocks-css']->src ) ) :
-				$blockcssurl = add_query_arg( 'ver', $this->agshver, $wp_styles->registered['syntaxhighlighter-blocks-css']->src );
-?>
-			var blockcssurl = "<?php echo esc_js( $blockcssurl ); ?>";
-			if ( blockcss.setAttribute ) {
-				blockcss.setAttribute( "rel", "stylesheet" );
-				blockcss.setAttribute( "type", "text/css" );
-				blockcss.setAttribute( "href", blockcssurl );
+		// Load the frontend table styles wherever the highlighter CSS loads.
+		if ( ! empty( $wp_styles->registered['syntaxhighlighter-frontend-css']->src ) ) :
+			$frontendcssurl = add_query_arg( 'ver', $this->pluginver, $wp_styles->registered['syntaxhighlighter-frontend-css']->src );
+			?>
+			var frontendcssurl = "<?php echo esc_js( $frontendcssurl ); ?>";
+			if ( frontendcss.setAttribute ) {
+				frontendcss.setAttribute( "rel", "stylesheet" );
+				frontendcss.setAttribute( "type", "text/css" );
+				frontendcss.setAttribute( "href", frontendcssurl );
 			} else {
-				blockcss.rel = "stylesheet";
-				blockcss.href = blockcssurl;
+				frontendcss.rel = "stylesheet";
+				frontendcss.href = frontendcssurl;
 			}
-			document.head.appendChild( blockcss );
-<?php
-			endif; // Endif block css registered
-		endif; // Endif block present
+			document.head.appendChild( frontendcss );
+			<?php
+		endif; // Endif frontend css registered.
 
 		$needcore = false;
 		if ( 'none' == $this->settings['theme'] ) {
