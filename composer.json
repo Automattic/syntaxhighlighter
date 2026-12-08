@@ -3,7 +3,9 @@
   "description": "Easily post syntax-highlighted code to your WordPress site without having to modify the code at all.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "require": {},
+  "require": {
+    "php": ">=8.3"
+  },
   "archive": {
     "exclude": [
       "/*",
@@ -23,7 +25,7 @@
   },
   "config": {
     "platform": {
-      "php": "7.4"
+      "php": "8.3"
     },
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true

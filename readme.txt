@@ -5,6 +5,7 @@ Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, hig
 Requires at least: 5.7
 Tested up to: 7.1
 Stable tag: 3.7.6
+Requires PHP: 8.3
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
