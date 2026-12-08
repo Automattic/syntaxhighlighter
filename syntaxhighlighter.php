@@ -163,6 +163,7 @@ class SyntaxHighlighter {
 		// Register some popular third-party brushes
 		wp_register_script( 'syntaxhighlighter-brush-clojure',    plugins_url( 'third-party-brushes/shBrushClojure.js',           __FILE__ ), array( 'syntaxhighlighter-core' ), '20090602'     );
 		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003'     );
+		wp_register_script( 'syntaxhighlighter-brush-gherkin',    plugins_url( 'third-party-brushes/shBrushGherkin.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613'     );
 		wp_register_script( 'syntaxhighlighter-brush-matlabkey',  plugins_url( 'third-party-brushes/shBrushMatlabKey.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), '20091209'     );
 		wp_register_script( 'syntaxhighlighter-brush-objc',       plugins_url( 'third-party-brushes/shBrushObjC.js',              __FILE__ ), array( 'syntaxhighlighter-core' ), '20091207-' . $this->pluginver, false );
@@ -197,6 +198,7 @@ class SyntaxHighlighter {
 			'c-sharp'       => 'csharp',
 			'csharp'        => 'csharp',
 			'css'           => 'css',
+			'cucumber'      => 'gherkin',
 			'delphi'        => 'delphi',
 			'pas'           => 'delphi',
 			'pascal'        => 'delphi',
@@ -206,6 +208,7 @@ class SyntaxHighlighter {
 			'erlang'        => 'erlang',
 			'fsharp'        => 'fsharp',
 			'go'            => 'go',
+			'gherkin'       => 'gherkin',
 			'golang'        => 'go',
 			'groovy'        => 'groovy',
 			'haskell'       => 'haskell',
@@ -263,6 +266,7 @@ class SyntaxHighlighter {
 			'diff'       => _x( 'diff / patch',              'Programming language', 'syntaxhighlighter' ),
 			'erlang'     => _x( 'Erlang',                    'Programming language', 'syntaxhighlighter' ),
 			'fsharp'     => _x( 'F#',                        'Programming language', 'syntaxhighlighter' ),
+			'gherkin'    => _x( 'Gherkin',                   'Programming language', 'syntaxhighlighter' ),
 			'go'         => _x( 'Go',                        'Programming language', 'syntaxhighlighter' ),
 			'groovy'     => _x( 'Groovy',                    'Programming language', 'syntaxhighlighter' ),
 			'haskell'    => _x( 'Haskell',                   'Programming language', 'syntaxhighlighter' ),
