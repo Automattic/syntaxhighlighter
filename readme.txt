@@ -23,7 +23,67 @@ Translation of the plugin into different languages is on the [translation page](
 
 *[As seen on WordPress.com.](http://en.blog.wordpress.com/2009/12/02/better-source-code-posting/)*
 
+== Usage ==
+
+In the block editor, use the "SyntaxHighlighter Code" block. In the classic editor, use a shortcode. Shortcodes also work in the block editor's Shortcode block and in text widgets.
+
+Wrap your code in a `code`, `source`, or `sourcecode` shortcode and set the language with the `language` attribute:
+
+```
+[code language="php"]
+<?php echo 'Hello, world!'; ?>
+[/code]
+```
+
+`source` and `sourcecode` do the same thing:
+
+```
+[sourcecode language="python"]
+print("Hello, world!")
+[/sourcecode]
+```
+
+You can also use the language name itself as the tag:
+
+```
+[php]
+<?php echo 'Hello, world!'; ?>
+[/php]
+```
+
+The `r` and `latex` languages cannot be used as tags, so use `[code language="r"]` or `[code language="latex"]` for those.
+
+If you do not set a language, the code is shown as plain text. `lang` works the same way as `language`, and `type` is accepted as a language name too, as long as it is a language the plugin knows.
+
+= Shortcode attributes =
+
+Any attribute you leave out uses the default from Settings > SyntaxHighlighter. Boolean attributes accept `true` or `false`, `1` or `0`, and `on` or `off`.
+
+* `language` - Language of the code, for example `php`, `javascript`, or `css`.
+* `highlight` - Line or lines to highlight, for example `highlight="3"` or `highlight="2,4-6"`.
+* `firstline` - Number of the first line, for example `firstline="100"`.
+* `gutter` - Show line numbers. `gutter="false"` hides them.
+* `title` - Text shown above the code block.
+* `collapse` - Start the code block collapsed. `collapse="true"` also turns the toolbar on.
+* `toolbar` - Show the toolbar above the code block.
+* `light` - Show the code in light mode, without the toolbar.
+* `autolinks` - Make URLs in the code clickable.
+* `classname` - Extra CSS class name added to the code block.
+* `fontsize` - Size of the code text as a percentage, up to 1000. For example `fontsize="115"`.
+* `tabsize` - Number of spaces a tab is replaced with, up to 32.
+* `padlinenumbers` - Pad line numbers with leading zeroes, or a number of digits. For example `padlinenumbers="true"` or `padlinenumbers="3"`.
+* `smarttabs` - Use smart tab handling.
+* `wraplines` - Wrap long lines instead of scrolling. Version 3 does not wrap, so this only works with a 2.x theme.
+* `htmlscript` - Highlight HTML mixed in with the code, such as PHP inside an HTML page.
+* `quickcode` - Let visitors double-click a code block to edit it.
+
+If you do not set a language, the code is shown as plain text with its formatting kept. If the language you set is not one the plugin knows, the code is shown as plain text without a code box, and its indentation and line breaks can be lost. Use `language="plain"` if you want plain text with formatting kept.
+
 == Frequently Asked Questions ==
+
+= How do I post code in the classic editor?  =
+
+Use a shortcode, for example `[code language="php"] ... [/code]`. See the Usage section above for the full list of shortcodes and attributes.
 
 = The code is just being displayed raw. It isn't being converted into a code box or anything. What's wrong?  =
 
