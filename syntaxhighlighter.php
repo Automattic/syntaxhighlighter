@@ -63,6 +63,8 @@ class SyntaxHighlighter {
 		add_filter( 'bp_get_the_topic_post_edit_text', array( $this, 'decode_shortcode_contents' ), 1 ); // BuddyPress
 
 		// Outputting SyntaxHighlighter's JS and CSS
+		add_action( 'wp_head', array( $this, 'output_maxheight_style' ), 20 );
+		add_action( 'admin_head', array( $this, 'output_maxheight_style' ), 20 );
 		add_action( 'wp_footer', array( $this, 'maybe_output_scripts' ), 15 );
 		add_action( 'admin_footer', array( $this, 'maybe_output_scripts' ), 15 ); // For comments
 
@@ -105,6 +107,7 @@ class SyntaxHighlighter {
 			'collapse'       => 0,
 			'firstline'      => 1,
 			'gutter'         => 1,
+			'maxheight'      => 0, // 0 disables the max-height cap
 			'htmlscript'     => 0,
 			'light'          => 0,
 			'padlinenumbers' => 'false',
@@ -1117,6 +1120,38 @@ class SyntaxHighlighter {
 	}
 
 
+	/**
+	 * Output the configured code block height before any content is rendered.
+	 */
+	public function output_maxheight_style() {
+		$maxheight = (int) ( $this->settings['maxheight'] ?? 0 );
+		if ( 0 === $maxheight ) {
+			return;
+		}
+
+		if ( 2 === (int) $this->settings['shversion'] ) {
+			$selector         = '.syntaxhighlighter .lines, .syntaxhighlighter .lines.no-wrap, body .syntaxhighlighter .lines.no-wrap';
+			$printingselector = '.syntaxhighlighter.printing .lines, body .syntaxhighlighter.printing .lines.no-wrap';
+			$focusselector    = '.syntaxhighlighter .lines:focus';
+		} else {
+			$selector         = '.syntaxhighlighter > .wp-block-syntaxhighlighter-code-container';
+			$printingselector = '.syntaxhighlighter.printing > .wp-block-syntaxhighlighter-code-container';
+			$focusselector    = '.syntaxhighlighter > .wp-block-syntaxhighlighter-code-container:focus';
+		}
+
+		$css = sprintf(
+			"@media screen { %1\$s { max-height: %2\$dpx !important; overflow-y: auto !important; } }\n@media print { %1\$s { max-height: none !important; overflow: visible !important; } }\n%3\$s { max-height: none !important; overflow: visible !important; }\n%4\$s { outline: 2px solid currentColor !important; outline-offset: -2px !important; }",
+			$selector,
+			$maxheight,
+			$printingselector,
+			$focusselector
+		);
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The value is a validated integer and the selectors are fixed.
+		printf( "<style id='syntaxhighlighter-maxheight-style'>\n%s\n</style>\n", $css );
+	}
+
+
 	// Output any needed scripts. This is meant for the footer.
 	function maybe_output_scripts() {
 		global $wp_styles;
@@ -1300,7 +1335,32 @@ class SyntaxHighlighter {
 			setTimeout( function() {
 				highlightQueued = false;
 				SyntaxHighlighter.highlight();
+				wrapCodeTables();
+				makeLinesFocusable();
 			}, 0 );
+		}
+
+		function makeLinesFocusable() {
+			if ( <?php echo ! empty( $this->settings['maxheight'] ?? 0 ) && 2 === (int) $this->settings['shversion'] ? 'true' : 'false'; ?> ) {
+				var lines = document.querySelectorAll( '.syntaxhighlighter .lines' );
+				for ( var i = 0; i < lines.length; i++ ) {
+					lines[ i ].setAttribute( 'tabindex', '0' );
+				}
+			}
+		}
+
+		function wrapCodeTables() {
+			if ( <?php echo ! empty( $this->settings['maxheight'] ?? 0 ) && 3 === (int) $this->settings['shversion'] ? 'true' : 'false'; ?> ) {
+				var tables = document.querySelectorAll( '.syntaxhighlighter > table' );
+				for ( var i = 0; i < tables.length; i++ ) {
+					var table = tables[ i ];
+					var container = document.createElement( 'div' );
+					container.className = 'wp-block-syntaxhighlighter-code-container';
+					container.setAttribute( 'tabindex', '0' );
+					table.parentNode.insertBefore( container, table );
+					container.appendChild( table );
+				}
+			}
 		}
 
 		document.addEventListener( 'is.post-load', highlightNewPosts );
@@ -1312,6 +1372,27 @@ class SyntaxHighlighter {
 			} );
 		}
 	} )();
+
+	// SyntaxHighlighter.all() highlights on window load, so finish the scroll containers afterwards.
+	window.addEventListener( 'load', function() {
+		if ( <?php echo ! empty( $this->settings['maxheight'] ?? 0 ) && 2 === (int) $this->settings['shversion'] ? 'true' : 'false'; ?> ) {
+			var lines = document.querySelectorAll( '.syntaxhighlighter .lines' );
+			for ( var i = 0; i < lines.length; i++ ) {
+				lines[ i ].setAttribute( 'tabindex', '0' );
+			}
+		}
+		if ( <?php echo ! empty( $this->settings['maxheight'] ?? 0 ) && 3 === (int) $this->settings['shversion'] ? 'true' : 'false'; ?> ) {
+			var tables = document.querySelectorAll( '.syntaxhighlighter > table' );
+			for ( var j = 0; j < tables.length; j++ ) {
+				var table = tables[ j ];
+				var container = document.createElement( 'div' );
+				container.className = 'wp-block-syntaxhighlighter-code-container';
+				container.setAttribute( 'tabindex', '0' );
+				table.parentNode.insertBefore( container, table );
+				container.appendChild( table );
+			}
+		}
+	} );
 </script>
 <?php
 
@@ -1723,6 +1804,14 @@ class SyntaxHighlighter {
 				</fieldset>
 			</td>
 		</tr>
+		<tr valign="top">
+			<th scope="row"><label for="syntaxhighlighter-maxheight"><?php esc_html_e( 'Max Height (in pixels)', 'syntaxhighlighter' ); ?></label></th>
+			<td>
+				<input name="syntaxhighlighter_settings[maxheight]" type="text" id="syntaxhighlighter-maxheight" value="<?php echo esc_attr( $this->settings['maxheight'] ?? 0 ); ?>" class="small-text" />
+				<br />
+				<?php esc_html_e( 'The maximum height of a code block before a vertical scrollbar appears. Set to 0 to disable.', 'syntaxhighlighter' ); ?>
+			</td>
+		</tr>
 	</table>
 
 	<h3><?php esc_html_e( 'Defaults', 'syntaxhighlighter' ); ?></h3>
@@ -2044,6 +2133,8 @@ class SyntaxHighlighter {
 			$settings['classname']      = ( ! empty( $settings['classname'] ) ) ? preg_replace( '/[^ A-Za-z0-9_-]*/', '', $settings['classname'] ) : '';
 			$settings['firstline']      = (int) ( ( ! empty( $settings['firstline'] ) ) ? $settings['firstline'] : $this->defaultsettings['firstline'] );
 			$settings['tabsize']        = (int) ( ( ! empty( $settings['tabsize'] ) ) ? $settings['tabsize'] : $this->defaultsettings['tabsize'] );
+
+			$settings['maxheight'] = (int) max( 0, ( $settings['maxheight'] ?? $this->defaultsettings['maxheight'] ?? 0 ) );
 		}
 
 		return $settings;
