@@ -1,0 +1,13 @@
+/**
+ * Frontend styles for SyntaxHighlighter blocks and shortcodes.
+ */
+
+// Restore the table layout when themes restyle tables for small screens.
+// See https://github.com/Automattic/syntaxhighlighter/issues/287.
+.syntaxhighlighter table tr {
+	display: table-row !important;
+}
+
+.syntaxhighlighter table td {
+	display: table-cell !important;
+}

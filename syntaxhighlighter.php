@@ -177,6 +177,7 @@ class SyntaxHighlighter {
 		wp_register_style( 'syntaxhighlighter-theme-fadetogrey', plugins_url( $this->shfolder . '/styles/shThemeFadeToGrey.css', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_style( 'syntaxhighlighter-theme-midnight',   plugins_url( $this->shfolder . '/styles/shThemeMidnight.css',   __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 		wp_register_style( 'syntaxhighlighter-theme-rdark',      plugins_url( $this->shfolder . '/styles/shThemeRDark.css',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_style( 'syntaxhighlighter-frontend-css',   plugins_url( 'dist/blocks.style.build.css', __FILE__ ), array(),                             $this->pluginver );
 		// phpcs:enable
 
 		// Create list of brush aliases and map them to their real brushes
@@ -1138,12 +1139,30 @@ class SyntaxHighlighter {
 		// Stylesheets can't be in the footer, so inject them via Javascript
 		echo "<script>\n";
 		echo "	(function(){\n";
+		echo "		var frontendcss = document.createElement('link');\n";
 		echo "		var corecss = document.createElement('link');\n";
 		echo "		var themecss = document.createElement('link');\n";
 
 		if ( ! is_a( $wp_styles, 'WP_Styles' ) ) {
 			$wp_styles = new WP_Styles();
 		}
+
+		// Load the frontend table styles wherever the highlighter CSS loads.
+		if ( ! empty( $wp_styles->registered['syntaxhighlighter-frontend-css']->src ) ) :
+			$frontendcssurl = add_query_arg( 'ver', $this->pluginver, $wp_styles->registered['syntaxhighlighter-frontend-css']->src );
+			?>
+			var frontendcssurl = "<?php echo esc_js( $frontendcssurl ); ?>";
+			if ( frontendcss.setAttribute ) {
+				frontendcss.setAttribute( "rel", "stylesheet" );
+				frontendcss.setAttribute( "type", "text/css" );
+				frontendcss.setAttribute( "href", frontendcssurl );
+			} else {
+				frontendcss.rel = "stylesheet";
+				frontendcss.href = frontendcssurl;
+			}
+			document.head.appendChild( frontendcss );
+			<?php
+		endif; // Endif frontend css registered.
 
 		$needcore = false;
 		if ( 'none' == $this->settings['theme'] ) {
