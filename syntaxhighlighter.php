@@ -161,6 +161,7 @@ class SyntaxHighlighter {
 		wp_register_script( 'syntaxhighlighter-brush-yaml',       plugins_url( $this->shfolder . '/scripts/shBrushYaml.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
 
 		// Register some popular third-party brushes
+		wp_register_script( 'syntaxhighlighter-brush-apache',     plugins_url( 'third-party-brushes/shBrushApache.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20140604'     ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.NotInFooter -- matches the other third-party brushes above
 		wp_register_script( 'syntaxhighlighter-brush-clojure',    plugins_url( 'third-party-brushes/shBrushClojure.js',           __FILE__ ), array( 'syntaxhighlighter-core' ), '20090602'     );
 		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003'     );
 		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613'     );
@@ -186,6 +187,8 @@ class SyntaxHighlighter {
 			'as3'           => 'as3',
 			'actionscript3' => 'as3',
 			'arduino'       => 'arduino',
+			'apache'        => 'apache',
+			'conf'          => 'apache',
 			'bash'          => 'bash',
 			'shell'         => 'bash',
 			'coldfusion'    => 'coldfusion',
@@ -253,6 +256,7 @@ class SyntaxHighlighter {
 		$this->brush_names = (array) apply_filters( 'syntaxhighlighter_brush_names', array(
 			'as3'        => _x( 'ActionScript',              'Programming language', 'syntaxhighlighter' ),
 			'arduino'    => _x( 'Arduino',                   'Programming language', 'syntaxhighlighter' ),
+			'apache'     => _x( 'Apache',                    'Programming language', 'syntaxhighlighter' ),
 			'bash'       => _x( 'BASH / Shell',              'Programming language', 'syntaxhighlighter' ),
 			'coldfusion' => _x( 'ColdFusion',                'Programming language', 'syntaxhighlighter' ),
 			'clojure'    => _x( 'Clojure',                   'Programming language', 'syntaxhighlighter' ),
