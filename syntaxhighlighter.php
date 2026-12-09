@@ -163,6 +163,7 @@ class SyntaxHighlighter {
 		// Register some popular third-party brushes
 		wp_register_script( 'syntaxhighlighter-brush-clojure',    plugins_url( 'third-party-brushes/shBrushClojure.js',           __FILE__ ), array( 'syntaxhighlighter-core' ), '20090602'     );
 		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003'     );
+		wp_register_script( 'syntaxhighlighter-brush-kotlin',     plugins_url( 'third-party-brushes/shBrushKotlin.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613'     );
 		wp_register_script( 'syntaxhighlighter-brush-matlabkey',  plugins_url( 'third-party-brushes/shBrushMatlabKey.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), '20091209'     );
 		wp_register_script( 'syntaxhighlighter-brush-objc',       plugins_url( 'third-party-brushes/shBrushObjC.js',              __FILE__ ), array( 'syntaxhighlighter-core' ), '20091207-' . $this->pluginver, false );
@@ -215,6 +216,7 @@ class SyntaxHighlighter {
 			'js'            => 'jscript',
 			'jscript'       => 'jscript',
 			'javascript'    => 'jscript',
+			'kotlin'        => 'kotlin',
 			'latex'         => 'latex', // Not used as a shortcode
 			'tex'           => 'latex',
 			'matlab'        => 'matlabkey',
@@ -269,6 +271,7 @@ class SyntaxHighlighter {
 			'java'       => _x( 'Java',                      'Programming language', 'syntaxhighlighter' ),
 			'javafx'     => _x( 'JavaFX',                    'Programming language', 'syntaxhighlighter' ),
 			'jscript'    => _x( 'JavaScript',                'Programming language', 'syntaxhighlighter' ),
+			'kotlin'     => _x( 'Kotlin',                    'Programming language', 'syntaxhighlighter' ),
 			'latex'      => _x( 'LaTeX',                     'Programming language', 'syntaxhighlighter' ),
 			'matlabkey'  => _x( 'MATLAB',                    'Programming language', 'syntaxhighlighter' ),
 			'objc'       => _x( 'Objective-C',               'Programming language', 'syntaxhighlighter' ),

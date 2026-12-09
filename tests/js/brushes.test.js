@@ -28,7 +28,8 @@ window.document.body.appendChild( pre );
 const start = Date.now();
 window.SyntaxHighlighter.highlight( {}, pre );
 const ms = Date.now() - start;
-const parts = [ ...window.document.querySelectorAll( 'code.string, code.color2' ) ].map( ( el ) => el.textContent );
+const partsSelector = process.argv[2] || 'code.string, code.color2';
+const parts = [ ...window.document.querySelectorAll( partsSelector ) ].map( ( el ) => el.textContent );
 process.stdout.write( JSON.stringify( { ms, parts } ) );
 `;
 
@@ -43,12 +44,13 @@ const libraries = {
  * @param {string[]} files The library and brush files to load.
  * @param {string}   brush The brush alias.
  * @param {string}   code  The code to highlight.
- * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each string or CDATA section.
+ * @param {string}   [selector] CSS selector for the token parts to collect. Defaults to strings only.
+ * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each matched token.
  */
-function highlight( files, brush, code ) {
+function highlight( files, brush, code, selector = '' ) {
 	const result = spawnSync(
 		process.execPath,
-		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ) ],
+		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ), selector ],
 		{ cwd: root, encoding: 'utf8', timeout: 3000 }
 	);
 
@@ -68,6 +70,8 @@ const brushes = {
 	'v3 PowerShell': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPowerShell.js' ), 'powershell' ],
 	'v2 XML': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushXml.js' ), 'xml' ],
 	'v3 XML': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushXml.js' ), 'xml' ],
+	'v2 Kotlin': [ libraries.v2( 'third-party-brushes/shBrushKotlin.js' ), 'kotlin' ],
+	'v3 Kotlin': [ libraries.v3( 'third-party-brushes/shBrushKotlin.js' ), 'kotlin' ],
 };
 
 // Code that a regex can't finish matching, so it tries every way to split it.
@@ -81,6 +85,16 @@ const unclosed = [
 	[ 'v3 PowerShell', '"' + '$()'.repeat( 5000 ) ],
 	[ 'v2 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
 	[ 'v3 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
+	[ 'v2 Kotlin', 'val s = "' + '.'.repeat( 5000 ) ],
+	[ 'v3 Kotlin', 'val s = "' + '.'.repeat( 5000 ) ],
+	[ 'v2 Kotlin', 'val s = """' + '.'.repeat( 5000 ) ],
+	[ 'v3 Kotlin', 'val s = """' + '.'.repeat( 5000 ) ],
+	[ 'v2 Kotlin', '/* comment /* nested ' + '.'.repeat( 5000 ) ],
+	[ 'v3 Kotlin', '/* comment /* nested ' + '.'.repeat( 5000 ) ],
+	[ 'v2 Kotlin', 'val s = "${"' + '.'.repeat( 5000 ) ],
+	[ 'v3 Kotlin', 'val s = "${"' + '.'.repeat( 5000 ) ],
+	[ 'v2 Kotlin', 'val s = "${' + '"a"'.repeat( 2500 ) ],
+	[ 'v3 Kotlin', 'val s = "${' + '"a"'.repeat( 2500 ) ],
 ];
 
 for ( const [ name, code ] of unclosed ) {
@@ -104,6 +118,16 @@ const closed = [
 	[ 'v3 PowerShell', '"a "" b"', [ '"a "" b"' ] ],
 	[ 'v2 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
 	[ 'v3 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
+	[ 'v2 Kotlin', 'val s = """raw "text" here"""', [ '"""raw "text" here"""' ] ],
+	[ 'v3 Kotlin', 'val s = """raw "text" here"""', [ '"""raw "text" here"""' ] ],
+	[ 'v2 Kotlin', 'val s = """a""""', [ '"""a""""' ] ],
+	[ 'v3 Kotlin', 'val s = """a""""', [ '"""a""""' ] ],
+	[ 'v2 Kotlin', 'val s = "${"/*"}"', [ '"${"/*"}"' ] ],
+	[ 'v3 Kotlin', 'val s = "${"/*"}"', [ '"${"/*"}"' ] ],
+	[ 'v2 Kotlin', 'val s = "${if (ok) "yes" else "no"}"', [ '"${if (ok) "yes" else "no"}"' ] ],
+	[ 'v3 Kotlin', 'val s = "${if (ok) "yes" else "no"}"', [ '"${if (ok) "yes" else "no"}"' ] ],
+	[ 'v2 Kotlin', 'val s = "${"}"}"', [ '"${"}"}"' ] ],
+	[ 'v3 Kotlin', 'val s = "${"}"}"', [ '"${"}"}"' ] ],
 ];
 
 for ( const [ name, code, parts ] of closed ) {
@@ -112,4 +136,64 @@ for ( const [ name, code, parts ] of closed ) {
 
 		assert.deepEqual( highlight( files, brush, code ).parts, parts );
 	} );
+}
+
+// Kotlin tokens are coloured the same way in the 2.x and 3.x cores.
+const kotlinCode = [
+	'package com.example.app',
+	'',
+	'import kotlin.math.max',
+	'',
+	'/**',
+	' * Greets the user.',
+	' */',
+	'@Deprecated("Use greetAll instead")',
+	'fun greet(name: String): String {',
+	'    val message = "Hello, $name!"',
+	'    val count: Int = 1_000',
+	'    val ratio = 2.5f',
+	"    val first = 'K'",
+	'    val raw = """',
+	'        Multi-line',
+	'        text',
+	'    """.trimIndent()',
+	'    // A line comment',
+	'    /* Block /* nested */ still comment */',
+	'    /**/',
+	'    /** outer /* inner */ still doc */',
+	'    val unsigned = 1UL',
+	'    return when (name) {',
+	'        null -> message',
+	'        else -> message + count',
+	'    }',
+	'}',
+	'',
+	'data class User(val id: Long, val active: Boolean = true)',
+	'',
+	'sealed class Result<out T>',
+	'',
+	'loop@ for (i in 0 until 10) {',
+	'    if (i !in 1..3) break@loop',
+	'}',
+].join( '\n' );
+
+const kotlinParts = {
+	comments: [ '// A line comment', '/* Block /* nested */ still comment */', '/**/' ],
+	preprocessor: [ '/**', '* Greets the user.', '*/', '/** outer /* inner */ still doc */' ],
+	string: [ '"Use greetAll instead"', '"Hello, $name!"', '"""', 'Multi-line', 'text', '"""' ],
+	keyword: [ 'package', 'import', 'fun', 'val', 'val', 'val', 'val', 'val', 'val', 'return', 'when', 'else', 'data', 'class', 'val', 'val', 'sealed', 'class', 'out', 'for', 'in', 'if', 'in' ],
+	constants: [ 'null', 'true' ],
+	color1: [ '@Deprecated', "'K'" ],
+	color2: [ 'String', 'String', 'Int', 'Long', 'Boolean', 'loop@', 'break@loop' ],
+	value: [ '1_000', '2.5f', '1UL', '0', '10', '1', '3' ],
+};
+
+for ( const name of [ 'v2 Kotlin', 'v3 Kotlin' ] ) {
+	for ( const [ css, parts ] of Object.entries( kotlinParts ) ) {
+		test( `${ name } colours ${ css }`, () => {
+			const [ files, brush ] = brushes[ name ];
+
+			assert.deepEqual( highlight( files, brush, kotlinCode, `code.${ css }` ).parts, parts );
+		} );
+	}
 }
