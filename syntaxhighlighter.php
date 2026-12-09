@@ -350,7 +350,7 @@ class SyntaxHighlighter {
 		wp_enqueue_script(
 			'syntaxhighlighter-blocks',
 			plugins_url( 'dist/blocks.build.js', __FILE__ ),
-			array( 'wp-blocks', 'wp-i18n', 'wp-element', 'wp-editor' ),
+			array( 'wp-blocks', 'wp-components', 'wp-editor', 'wp-element', 'wp-escape-html', 'wp-i18n' ),
 			( ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) )
 				? filemtime( plugin_dir_path( __FILE__ ) . 'dist/blocks.build.js' )
 				: $this->pluginver
