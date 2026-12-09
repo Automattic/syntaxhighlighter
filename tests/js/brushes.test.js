@@ -18,7 +18,7 @@ const root = path.join( __dirname, '..', '..' );
 const child = `
 const fs = require( 'fs' );
 const { JSDOM } = require( 'jsdom' );
-const { files, brush, code } = JSON.parse( process.argv[ 1 ] );
+const { files, brush, code, selector = 'code.string, code.color2' } = JSON.parse( process.argv[ 1 ] );
 const { window } = new JSDOM( '<!doctype html><body></body>', { runScripts: 'outside-only' } );
 files.forEach( ( file ) => window.eval( fs.readFileSync( file, 'utf8' ) ) );
 const pre = window.document.createElement( 'pre' );
@@ -28,7 +28,7 @@ window.document.body.appendChild( pre );
 const start = Date.now();
 window.SyntaxHighlighter.highlight( {}, pre );
 const ms = Date.now() - start;
-const parts = [ ...window.document.querySelectorAll( 'code.string, code.color2' ) ].map( ( el ) => el.textContent );
+const parts = [ ...window.document.querySelectorAll( selector ) ].map( ( el ) => el.textContent );
 process.stdout.write( JSON.stringify( { ms, parts } ) );
 `;
 
@@ -43,12 +43,13 @@ const libraries = {
  * @param {string[]} files The library and brush files to load.
  * @param {string}   brush The brush alias.
  * @param {string}   code  The code to highlight.
+ * @param {string}   [selector] Which coloured parts to return.
  * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each string or CDATA section.
  */
-function highlight( files, brush, code ) {
+function highlight( files, brush, code, selector ) {
 	const result = spawnSync(
 		process.execPath,
-		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ) ],
+		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code, selector } ) ],
 		{ cwd: root, encoding: 'utf8', timeout: 3000 }
 	);
 
@@ -68,6 +69,8 @@ const brushes = {
 	'v3 PowerShell': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPowerShell.js' ), 'powershell' ],
 	'v2 XML': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushXml.js' ), 'xml' ],
 	'v3 XML': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushXml.js' ), 'xml' ],
+	'v2 Gherkin': [ libraries.v2( 'third-party-brushes/shBrushGherkin.js' ), 'gherkin' ],
+	'v3 Gherkin': [ libraries.v3( 'third-party-brushes/shBrushGherkin.js' ), 'cucumber' ],
 };
 
 // Code that a regex can't finish matching, so it tries every way to split it.
@@ -81,6 +84,13 @@ const unclosed = [
 	[ 'v3 PowerShell', '"' + '$()'.repeat( 5000 ) ],
 	[ 'v2 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
 	[ 'v3 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
+	[ 'v2 Gherkin', '""' + '\\'.repeat( 3000 ) ],
+	[ 'v3 Gherkin', '"""' + '\n"'.repeat( 3000 ) ],
+	[ 'v2 Gherkin', '```' + '\\`'.repeat( 3000 ) ],
+	[ 'v3 Gherkin', '"' + '\\"'.repeat( 3000 ) ],
+	[ 'v2 Gherkin', '<' + '&lt;'.repeat( 5000 ) ],
+	[ 'v3 Gherkin', '&lt;a'.repeat( 20000 ) ],
+	[ 'v2 Gherkin', '&lt;a'.repeat( 20000 ) ],
 ];
 
 for ( const [ name, code ] of unclosed ) {
@@ -112,4 +122,74 @@ for ( const [ name, code, parts ] of closed ) {
 
 		assert.deepEqual( highlight( files, brush, code ).parts, parts );
 	} );
+}
+
+const gherkin = [
+	'@smoke @wip',
+	'# full-line comment',
+	'  # indented comment',
+	'Feature: Free membership',
+	'  Background:',
+	'    Given a prior step',
+	'  Scenario: trial period',
+	'    Given I am on the "home" page',
+	'    And I am on the "login" page',
+	'    But I see no welcome message',
+	'    * a star step',
+	'    When I enter "secret" # trailing comment',
+	'Scenario Outline: account access',
+	'  Given an account with <balance>',
+	'  When it has <number of items>',
+	'  Then the options are',
+	'    | level  | result            |',
+	'    | <role> | <label:departure> |',
+	'    """',
+	'    some doc content; Given <no> plain',
+	'    """',
+	'    ```',
+	'    tick content Given <no> plain',
+	'    ```',
+	'  Given &lt;balance&gt; and <other',
+	'    | Given in prose |',
+	'    &quot;&quot;&quot;',
+	'    encoded doc content',
+	'    &quot;&quot;&quot;',
+	'    ``` inline content ``` still inline',
+	'    Given after inline ticks',
+	'Rule: enterprise feature',
+	'Example: special',
+	'Scenario Template: tmpl',
+	'Scenarios: set',
+].join( '\n' );
+
+const gherkinParts = {
+	comments: [ '# full-line comment', '# indented comment' ],
+	string: [
+		'"home"', '"login"', '"secret"',
+		'"""', 'some doc content; Given <no> plain', '"""',
+		'```', 'tick content Given <no> plain', '```',
+		'&quot;&quot;&quot;', 'encoded doc content', '&quot;&quot;&quot;',
+	],
+	color1: [ '@smoke', '@wip' ],
+	keyword: [
+		'Feature', 'Background', 'Given', 'Scenario', 'Given', 'And', 'But', '*',
+		'When', 'Scenario Outline', 'Given', 'When', 'Then', 'Given', 'Given',
+		'Rule', 'Example',
+		'Scenario Template', 'Scenarios',
+	],
+	value: [
+		'<balance>', '<number of items>', '<role>', '<label:departure>',
+		'&lt;balance&gt;',
+	],
+};
+
+for ( const name of [ 'v2 Gherkin', 'v3 Gherkin' ] ) {
+	for ( const [ css, parts ] of Object.entries( gherkinParts ) ) {
+		test( `${ name } colours ${ css }`, () => {
+			const [ files, brush ] = brushes[ name ];
+			const result = highlight( files, brush, gherkin, `code.${ css }` );
+
+			assert.deepEqual( result.parts, parts );
+		} );
+	}
 }
