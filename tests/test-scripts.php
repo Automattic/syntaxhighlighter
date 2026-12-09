@@ -20,4 +20,24 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 		$this->assertStringContainsString( "document.addEventListener( 'is.post-load', highlightNewPosts );", $output );
 		$this->assertStringContainsString( "$( document.body ).on( 'post-load', highlightNewPosts );", $output );
 	}
+
+	/**
+	 * @dataProvider data_hcl_aliases
+	 */
+	public function test_hcl_aliases_load_the_hcl_brush( $alias ) {
+		global $SyntaxHighlighter;
+
+		$SyntaxHighlighter->usedbrushes = array();
+		apply_filters( 'the_content', "[$alias]a = 1[/$alias]" );
+
+		$this->assertArrayHasKey( 'hcl', $SyntaxHighlighter->usedbrushes );
+		$this->assertStringContainsString( 'third-party-brushes/shBrushHcl.js', wp_scripts()->registered['syntaxhighlighter-brush-hcl']->src );
+	}
+
+	public function data_hcl_aliases() {
+		return array(
+			'hcl'       => array( 'hcl' ),
+			'terraform' => array( 'terraform' ),
+		);
+	}
 }
