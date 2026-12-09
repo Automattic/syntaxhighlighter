@@ -20,4 +20,16 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 		$this->assertStringContainsString( "document.addEventListener( 'is.post-load', highlightNewPosts );", $output );
 		$this->assertStringContainsString( "$( document.body ).on( 'post-load', highlightNewPosts );", $output );
 	}
+
+	public function test_block_editor_script_declares_dependencies() {
+		$GLOBALS['SyntaxHighlighter']->enqueue_block_editor_assets();
+
+		$script = wp_scripts()->registered['syntaxhighlighter-blocks'];
+
+		// The block bundle imports these packages, so they need to load before it runs.
+		foreach ( array( 'wp-blocks', 'wp-components', 'wp-editor', 'wp-element', 'wp-escape-html', 'wp-i18n' ) as $dependency ) {
+			$this->assertContains( $dependency, $script->deps );
+		}
+		$this->assertStringEndsWith( 'dist/blocks.build.js', $script->src );
+	}
 }
