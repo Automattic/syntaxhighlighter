@@ -1,0 +1,7 @@
+{
+	"core": null,
+	"plugins": [ "./build/syntaxhighlighter", "https://downloads.wordpress.org/plugin/plugin-check.zip" ],
+	"port": 8894,
+	"testsEnvironment": false,
+	"phpVersion": "8.3"
+}

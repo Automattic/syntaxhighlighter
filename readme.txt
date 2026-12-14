@@ -1,10 +1,12 @@
 === SyntaxHighlighter Evolved ===
 Contributors: Viper007Bond, automattic, donncha
 Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update/
-Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
+Tags: code, source, sourcecode, php, syntax highlighting
 Requires at least: 5.7
 Tested up to: 7.2
 Stable tag: 3.7.7
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -85,6 +87,9 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 - Update build dependencies #293 #294
 
 == Upgrade Notice ==
+
+= 3.7.8 =
+Fixes the problems found by WordPress.org's Plugin Check, and the message shown after resetting the settings. Includes the 3.7.7 security fix.
 
 = 3.7.7 =
 Security release. It fixes how links in code are made with SyntaxHighlighter 2.x. Please update as soon as you can.
