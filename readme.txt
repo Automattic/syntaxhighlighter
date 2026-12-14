@@ -1,10 +1,12 @@
 === SyntaxHighlighter Evolved ===
 Contributors: Viper007Bond, automattic, donncha
 Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update/
-Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
+Tags: code, source, sourcecode, php, syntax highlighting
 Requires at least: 5.7
-Tested up to: 7.1
-Stable tag: 3.7.6
+Tested up to: 7.2
+Stable tag: 3.7.8
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -100,6 +102,16 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 
 == Changelog ==
 
+### 3.7.8 - 2026-12-14
+* Fix the problems Plugin Check finds, and add make plugin-check (#345)
+
+### 3.7.7 - 2026-12-14
+This is a security release. Please update as soon as you can.
+
+* Security: Only turn http, https and ftp addresses in code into links (SyntaxHighlighter 2.x)
+* Keep code exactly as it was typed when switching from the Text tab to the Visual tab in the classic editor
+* Updated plugin headers
+
 ### 3.7.6 - 2026-12-04
 * Fix an error when switching from the Text tab to the Visual tab in the classic editor when square brackets are around the code #326
 * Fix code with square brackets around it being saved as an escaped shortcode from the Visual tab #326
@@ -125,23 +137,13 @@ This is a security release. Please update as soon as you can.
 
 Note for developers: the title is no longer in the `<pre>` element's class as `title: ...;`, only in its `title` attribute. The `do_shortcode()` function leaves this plugin's shortcodes as they were written; they are only displayed by the plugin's own filters, such as `the_content`.
 
-### 3.7.3 - 2026-11-24
-- Security: Fix escaping of block code when the block's language is changed by another attribute #315
-- Security: Limit highlighted line ranges to the lines of the code #315
-- Security: Limit the tab size, line number padding and font size #315
-- Fix Plain Text blocks displaying `<` and `&` as `&lt;` and `&amp;` #315
-- Use the `type` shortcode attribute as the language when it's a known one #315
-- Add translation context to language names #314
-- Re-highlight code after Jetpack's Infinite Scroll loads more posts, without needing jQuery #314
-- PHP 8.5 compatibility: use a colon after `case` in switch statements #291
-- Remove the redundant `type` attribute from inline script tags #292
-- Update build dependencies #293 #294
-
-### 3.7.2 - 2025-03-03
-- Add more explicit license information #266
-- Fix escaping when language is unknown #283
-
 == Upgrade Notice ==
+
+= 3.7.8 =
+Fixes the problems found by WordPress.org's Plugin Check, and the message shown after resetting the settings. Includes the 3.7.7 security fix.
+
+= 3.7.7 =
+Security release. It fixes how links in code are made with SyntaxHighlighter 2.x. Please update as soon as you can.
 
 = 3.7.6 =
 Fixes a classic editor error introduced in 3.7.5. Includes the 3.7.5 security fixes. Please update as soon as you can.
