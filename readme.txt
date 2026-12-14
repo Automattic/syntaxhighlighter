@@ -42,6 +42,9 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 
 == Changelog ==
 
+### 3.7.8 - 2026-12-14
+* Fix the problems Plugin Check finds, and add make plugin-check (#345)
+
 ### 3.7.7 - 2026-12-14
 This is a security release. Please update as soon as you can.
 
@@ -73,18 +76,6 @@ This is a security release. Please update as soon as you can.
 - Fix coding standards in recently changed code #318
 
 Note for developers: the title is no longer in the `<pre>` element's class as `title: ...;`, only in its `title` attribute. The `do_shortcode()` function leaves this plugin's shortcodes as they were written; they are only displayed by the plugin's own filters, such as `the_content`.
-
-### 3.7.3 - 2026-11-24
-- Security: Fix escaping of block code when the block's language is changed by another attribute #315
-- Security: Limit highlighted line ranges to the lines of the code #315
-- Security: Limit the tab size, line number padding and font size #315
-- Fix Plain Text blocks displaying `<` and `&` as `&lt;` and `&amp;` #315
-- Use the `type` shortcode attribute as the language when it's a known one #315
-- Add translation context to language names #314
-- Re-highlight code after Jetpack's Infinite Scroll loads more posts, without needing jQuery #314
-- PHP 8.5 compatibility: use a colon after `case` in switch statements #291
-- Remove the redundant `type` attribute from inline script tags #292
-- Update build dependencies #293 #294
 
 == Upgrade Notice ==
 
