@@ -88,6 +88,9 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 
 == Upgrade Notice ==
 
+= 3.7.8 =
+Fixes the problems found by WordPress.org's Plugin Check, and the message shown after resetting the settings. Includes the 3.7.7 security fix.
+
 = 3.7.7 =
 Security release. It fixes how links in code are made with SyntaxHighlighter 2.x. Please update as soon as you can.
 
