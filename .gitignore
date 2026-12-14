@@ -9,4 +9,5 @@ node_modules
 .phpunit.result.cache
 .wp-env.override.json
 .wp-env.tests.override.json
+.wp-env.plugin-check.override.json
 plugin-check.csv

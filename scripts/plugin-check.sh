@@ -25,7 +25,7 @@ wp_env() {
 wp_env stop >/dev/null 2>&1 || true
 trap 'wp_env stop >/dev/null 2>&1 || true' EXIT
 
-# --update gets the latest Plugin Check, which is the one WordPress.org uses.
+# --update gets the latest Plugin Check and WordPress, as WordPress.org uses.
 wp_env start --update
 
 # --require is needed for the checks that run the plugin, not only read its code.

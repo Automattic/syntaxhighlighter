@@ -11,7 +11,9 @@ PLUGIN_NAME := $(notdir $(CURDIR))
 # Put them in .wp-env.override.json and .wp-env.tests.override.json (both
 # gitignored), e.g. { "port": 8892 } and { "port": 8893 }, and every make
 # target uses them. For a one-off, WP_ENV_PORT and WP_ENV_TESTS_PORT override
-# the files, from the environment or as make arguments.
+# the files, from the environment or as make arguments. Plugin Check has a site
+# too, on port 8894 from .wp-env.plugin-check.json. It only runs during
+# `make plugin-check`, and .wp-env.plugin-check.override.json changes its port.
 
 # Use the locally installed @wordpress/env (a devDependency) rather than
 # fetching it with npx on every call. Run `make install` once to populate it.
@@ -23,6 +25,8 @@ WP_ENV := $(if $(WP_ENV_PORT),WP_ENV_PORT=$(WP_ENV_PORT) )$(WP_ENV_BIN)
 # config, so drop an exported one here or the test site would take the
 # development site's port.
 WP_ENV_TESTS := $(if $(WP_ENV_TESTS_PORT),WP_ENV_PORT=$(WP_ENV_TESTS_PORT),env -u WP_ENV_PORT) $(WP_ENV_BIN) --config=.wp-env.tests.json
+# scripts/plugin-check.sh starts and stops this one.
+WP_ENV_PLUGIN_CHECK := env -u WP_ENV_PORT $(WP_ENV_BIN) --config=.wp-env.plugin-check.json
 
 # Every wp-env target depends on this. If the binary is missing the recipe runs
 # and stops with a hint; if it exists, the recipe is skipped.
@@ -44,22 +48,27 @@ install: ## Install PHP (Composer) and JS (npm) dependencies
 up: $(WP_ENV_BIN) ## Start WordPress in Docker (http://localhost:8890, admin/password)
 	$(WP_ENV) start
 
-down: $(WP_ENV_BIN) ## Stop the development and test containers
-	@# Either site may never have been started (the test site only exists after
+down: $(WP_ENV_BIN) ## Stop the development, test and Plugin Check containers
+	@# Any site may never have been started (the test site only exists after
 	@# `make test`). wp-env exits 1 when asked to stop a site it never created,
 	@# so don't fail on it: stopping nothing is still success.
 	-$(WP_ENV) stop
 	-$(WP_ENV_TESTS) stop
+	-$(WP_ENV_PLUGIN_CHECK) stop
 
-destroy: $(WP_ENV_BIN) ## Remove the development and test containers and their databases
-	$(WP_ENV) destroy
-	$(WP_ENV_TESTS) destroy
+destroy: $(WP_ENV_BIN) ## Remove the development, test and Plugin Check containers and their databases
+	@# As with `make down`, carry on if a site was never started.
+	-$(WP_ENV) destroy
+	-$(WP_ENV_TESTS) destroy
+	-$(WP_ENV_PLUGIN_CHECK) destroy
 
 status: $(WP_ENV_BIN) ## Show this checkout's sites: URLs, ports, and the install path named after its containers
 	@echo "Development site:"
 	-@$(WP_ENV) status
 	@echo "Test site:"
 	-@$(WP_ENV_TESTS) status
+	@echo "Plugin Check site:"
+	-@$(WP_ENV_PLUGIN_CHECK) status
 
 logs: $(WP_ENV_BIN) ## Tail the WordPress container logs
 	$(WP_ENV) logs

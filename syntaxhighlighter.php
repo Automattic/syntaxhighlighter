@@ -1222,14 +1222,13 @@ class SyntaxHighlighter {
 		}
 
 		$strings['help']               = __( '?', 'syntaxhighlighter' );
-		$strings['alert']              = __( 'SyntaxHighlighter\n\n', 'syntaxhighlighter' );
 		$strings['noBrush']            = __( "Can't find brush for: ", 'syntaxhighlighter' );
 		$strings['brushNotHtmlScript'] = __( "Brush wasn't configured for html-script option: ", 'syntaxhighlighter' );
 
-		foreach ( $strings as $name => $string ) {
-			// The "\n" in the alert, and in its translations, is two characters that stand for a line break.
-			$string = str_replace( '\n', "\n", $string );
+		// The "\n" in this text, and in its translations, is two characters that stand for a line break.
+		$strings['alert'] = str_replace( '\n', "\n", __( 'SyntaxHighlighter\n\n', 'syntaxhighlighter' ) );
 
+		foreach ( $strings as $name => $string ) {
 			echo '	SyntaxHighlighter.config.strings.' . esc_js( $name ) . ' = ' . wp_json_encode( $string, JSON_HEX_TAG ) . ";\n";
 		}
 
@@ -1676,9 +1675,6 @@ class SyntaxHighlighter {
 			var areyousure = confirm("<?php echo esc_js( __( 'Are you sure you want to reset your settings to the defaults?', 'syntaxhighlighter' ) ); ?>");
 			if ( true != areyousure ) return false;
 		});
-		<?php if ( ! empty( $_GET['defaults'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only used to show a message. ?>
-		$("#message p strong").text("<?php echo esc_js( __( 'Settings reset to defaults.', 'syntaxhighlighter' ) ); ?>");
-		<?php endif; ?>
 	});
 // ]]>
 </script>
@@ -2037,7 +2033,11 @@ class SyntaxHighlighter {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Used only for check.
 		if ( ! empty( $_POST['syntaxhighlighter-defaults'] ) ) {
 			$settings = $this->defaultsettings;
-			$_REQUEST['_wp_http_referer'] = wp_slash( add_query_arg( 'defaults', 'true', (string) wp_get_raw_referer() ) );
+
+			// WordPress validates the settings twice when they're saved for the first time.
+			if ( ! get_settings_errors( 'syntaxhighlighter_settings' ) ) {
+				add_settings_error( 'syntaxhighlighter_settings', 'defaults', __( 'Settings reset to defaults.', 'syntaxhighlighter' ), 'success' );
+			}
 		} else {
 			$settings['shversion']      = ( ! empty( $settings['shversion'] ) && 2 == $settings['shversion'] ) ? 2 : 3;
 

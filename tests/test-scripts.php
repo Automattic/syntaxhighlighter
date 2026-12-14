@@ -56,21 +56,6 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 	 * The text that can be translated has "\n" in it, as two characters, for a line break in the alert.
 	 */
 	public function test_alert_title_is_followed_by_line_breaks() {
-		$this->assertStringContainsString( 'strings.alert = "SyntaxHighlighter\n\n";', str_replace( "'", '"', $this->footer_scripts() ) );
-	}
-
-	/**
-	 * The settings page shows its "reset" message when it's loaded again with this parameter.
-	 */
-	public function test_resetting_the_settings_returns_to_the_same_page_with_a_message() {
-		$page                                = '/wp-admin/options-general.php?page=syntaxhighlighter';
-		$_REQUEST['_wp_http_referer']        = $page;
-		$_POST['syntaxhighlighter-defaults'] = 'Reset to Defaults';
-
-		$GLOBALS['SyntaxHighlighter']->validate_settings( array() );
-		$returns_to = wp_get_raw_referer();
-
-		unset( $_REQUEST['_wp_http_referer'], $_POST['syntaxhighlighter-defaults'] );
-		$this->assertSame( $page . '&defaults=true', $returns_to );
+		$this->assertStringContainsString( 'strings.alert = "SyntaxHighlighter\n\n";', $this->footer_scripts() );
 	}
 }
