@@ -83,6 +83,9 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 
 == Upgrade Notice ==
 
+= 3.7.7 =
+Security release. It fixes how links in code are made with SyntaxHighlighter 2.x. Please update as soon as you can.
+
 = 3.7.6 =
 Fixes a classic editor error introduced in 3.7.5. Includes the 3.7.5 security fixes. Please update as soon as you can.
 
