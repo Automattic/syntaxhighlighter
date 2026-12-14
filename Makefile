@@ -98,6 +98,9 @@ start: ## Build the block in development mode and watch for changes
 build: ## Build the block and build/syntaxhighlighter.zip
 	npm run build
 
+plugin-check: $(WP_ENV_BIN) build ## Build the plugin and run WordPress.org's Plugin Check on it, into plugin-check.csv
+	scripts/plugin-check.sh
+
 ## Release
 release: ## Prepare a release PR. Usage: make release VERSION=x.y.z
 	@test -n "$(VERSION)" || { echo "Usage: make release VERSION=x.y.z"; exit 1; }
@@ -110,4 +113,4 @@ i18n: ## Regenerate translation files (no-op: translations come from translate.w
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-12s\033[0m %s\n", $$1, $$2}'
 
-.PHONY: install up down destroy status logs cli wp test test-js lint lint-all lint-fix start build release i18n help
+.PHONY: install up down destroy status logs cli wp test test-js lint lint-all lint-fix start build plugin-check release i18n help
