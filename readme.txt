@@ -40,6 +40,13 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 
 == Changelog ==
 
+### 3.7.7 - 2026-12-14
+This is a security release. Please update as soon as you can.
+
+* Security: Only turn http, https and ftp addresses in code into links (SyntaxHighlighter 2.x)
+* Keep code exactly as it was typed when switching from the Text tab to the Visual tab in the classic editor
+* Updated plugin headers
+
 ### 3.7.6 - 2026-12-04
 * Fix an error when switching from the Text tab to the Visual tab in the classic editor when square brackets are around the code #326
 * Fix code with square brackets around it being saved as an escaped shortcode from the Visual tab #326
@@ -76,10 +83,6 @@ Note for developers: the title is no longer in the `<pre>` element's class as `t
 - PHP 8.5 compatibility: use a colon after `case` in switch statements #291
 - Remove the redundant `type` attribute from inline script tags #292
 - Update build dependencies #293 #294
-
-### 3.7.2 - 2025-03-03
-- Add more explicit license information #266
-- Fix escaping when language is unknown #283
 
 == Upgrade Notice ==
 
