@@ -81,6 +81,8 @@ const unclosed = [
 	[ 'v3 PowerShell', '"' + '$()'.repeat( 5000 ) ],
 	[ 'v2 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
 	[ 'v3 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
+	[ 'v2 XML', '<a\t'.repeat( 10900 ) ],
+	[ 'v3 XML', '<a\t'.repeat( 10900 ) ],
 ];
 
 for ( const [ name, code ] of unclosed ) {
@@ -104,6 +106,10 @@ const closed = [
 	[ 'v3 PowerShell', '"a "" b"', [ '"a "" b"' ] ],
 	[ 'v2 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
 	[ 'v3 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
+	[ 'v2 XML', '<x a="1" b="2">text</x>', [ '"1"', '"2"' ] ],
+	[ 'v3 XML', '<x a="1" b="2">text</x>', [ '"1"', '"2"' ] ],
+	[ 'v2 XML', '<x\n\ta="1"\n\tb="2">', [ '"1"', '"2"' ] ],
+	[ 'v3 XML', '<x\n\ta="1"\n\tb="2">', [ '"1"', '"2"' ] ],
 ];
 
 for ( const [ name, code, parts ] of closed ) {
