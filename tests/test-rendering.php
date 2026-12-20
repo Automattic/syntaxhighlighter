@@ -208,6 +208,9 @@ class SyntaxHighlighter_Evolved_Tests_Rendering extends WP_UnitTestCase {
 			'range past the last line' => array( 'highlight="4-99999999999"', '4,5' ),
 			'range outside the code'   => array( 'highlight="2,100-99999999999"', '2' ),
 			'only out of range'        => array( 'highlight="100-99999999999"', null ),
+			'single line past the end' => array( 'highlight="3,99"', '3' ),
+			'single line outside code' => array( 'highlight="99"', null ),
+			'list outside the code'    => array( 'highlight="100,200"', null ),
 			'backwards range'          => array( 'highlight="4-2,3"', '3' ),
 			'different first line'     => array( 'firstline="10" highlight="1-12,14"', '10,11,12,14' ),
 		);
@@ -219,6 +222,17 @@ class SyntaxHighlighter_Evolved_Tests_Rendering extends WP_UnitTestCase {
 	 */
 	public function test_huge_highlight_range_in_a_comment_is_limited_to_the_code() {
 		$rendered = apply_filters( 'comment_text', '[code highlight="1-99999999999,' . str_repeat( '1-99999999999,', 1000 ) . "2-88888888888\"]one\ntwo[/code]" );
+
+		$this->assertStringContainsString( ' highlight: [1,2];', $rendered );
+		$this->assertLessThan( 1000, strlen( $rendered ) );
+	}
+
+	/**
+	 * Single numbers skipped the range check, so a long list of them was kept and the scripts checked the
+	 * whole list for every line. Shortcodes are parsed in comments, so anyone able to comment could use it.
+	 */
+	public function test_huge_list_of_single_highlights_in_a_comment_is_limited_to_the_code() {
+		$rendered = apply_filters( 'comment_text', '[code highlight="1,' . str_repeat( '99999,', 1000 ) . "2\"]one\ntwo[/code]" );
 
 		$this->assertStringContainsString( ' highlight: [1,2];', $rendered );
 		$this->assertLessThan( 1000, strlen( $rendered ) );

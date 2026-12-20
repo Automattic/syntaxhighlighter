@@ -1351,8 +1351,8 @@ class SyntaxHighlighter {
 	/**
 	 * Turns a list of line numbers and line ranges, such as "2,5-10,12", into a list of line numbers.
 	 *
-	 * Ranges are limited to the lines the code actually has. Otherwise a range such as "1-99999999"
-	 * would use up all of the available memory, and anyone who can leave a comment can use the shortcode.
+	 * Line numbers and ranges are limited to the lines the code actually has. Otherwise a range such as
+	 * "1-99999999" would use up all of the available memory, and anyone who can leave a comment can use the shortcode.
 	 *
 	 * @since 3.7.3
 	 *
@@ -1368,7 +1368,10 @@ class SyntaxHighlighter {
 
 		foreach ( explode( ',', $value ) as $line ) {
 			if ( false === strpos( $line, '-' ) ) {
-				$highlights[] = (int) $line;
+				$line = (int) $line;
+				if ( $line >= $first_line && $line <= $last_line ) {
+					$highlights[] = $line;
+				}
 				continue;
 			}
 
@@ -1610,6 +1613,9 @@ class SyntaxHighlighter {
 			if ( 'highlight' == $key ) {
 				if ( false === strpos( $value, ',' ) && false === strpos( $value, '-' ) ) {
 					$value = (int) $value;
+					if ( $value < $first_line || $value > $last_line ) {
+						continue;
+					}
 				} else {
 					$value = $this->expand_highlight_ranges( $value, $first_line, $last_line );
 				}
