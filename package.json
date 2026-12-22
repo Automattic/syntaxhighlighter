@@ -27,19 +27,17 @@
     "lodash.unescape": "^4.0.1"
   },
   "overrides": {
-    "@simple-git/argv-parser": "2.0.1",
     "basic-ftp": "5.3.1",
     "cookie": "0.7.2",
     "cross-spawn": "7.1.0",
     "form-data": "4.0.4",
     "minimatch": "10.2.5",
     "serialize-javascript": "7.0.5",
-    "simple-git": "4.0.1",
     "tar-fs": "3.1.2",
     "ws": "8.21.0"
   },
   "devDependencies": {
-    "@wordpress/env": "11.17.0",
+    "@wordpress/env": "12.4.1",
     "chalk": "5.3.0",
     "dotenv": "16.6.1",
     "inquirer": "9.2.10",
