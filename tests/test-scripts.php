@@ -58,4 +58,24 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 	public function test_alert_title_is_followed_by_line_breaks() {
 		$this->assertStringContainsString( 'strings.alert = "SyntaxHighlighter\n\n";', $this->footer_scripts() );
 	}
+
+	/**
+	 * @dataProvider data_hcl_aliases
+	 */
+	public function test_hcl_aliases_load_the_hcl_brush( $alias ) {
+		global $SyntaxHighlighter;
+
+		$SyntaxHighlighter->usedbrushes = array();
+		apply_filters( 'the_content', "[$alias]a = 1[/$alias]" );
+
+		$this->assertArrayHasKey( 'hcl', $SyntaxHighlighter->usedbrushes );
+		$this->assertStringContainsString( 'third-party-brushes/shBrushHcl.js', wp_scripts()->registered['syntaxhighlighter-brush-hcl']->src );
+	}
+
+	public function data_hcl_aliases() {
+		return array(
+			'hcl'       => array( 'hcl' ),
+			'terraform' => array( 'terraform' ),
+		);
+	}
 }
