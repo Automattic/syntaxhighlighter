@@ -66,6 +66,11 @@ const brushes = {
 	'v2 Objective-C': [ libraries.v2( 'third-party-brushes/shBrushObjC.js' ), 'objc' ],
 	'v3 Objective-C': [ libraries.v3( 'third-party-brushes/shBrushObjC.js' ), 'objc' ],
 	'v3 PowerShell': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPowerShell.js' ), 'powershell' ],
+	'v2 Arduino': [ libraries.v2( 'syntaxhighlighter3/scripts/shBrushArduino.js' ), 'arduino' ],
+	'v2 Go': [ libraries.v2( 'syntaxhighlighter3/scripts/shBrushGo.js' ), 'go' ],
+	'v2 Haskell': [ libraries.v2( 'syntaxhighlighter3/scripts/shBrushHaskell.js' ), 'haskell' ],
+	'v2 Swift': [ libraries.v2( 'syntaxhighlighter3/scripts/shBrushSwift.js' ), 'swift' ],
+	'v2 YAML': [ libraries.v2( 'syntaxhighlighter3/scripts/shBrushYaml.js' ), 'yaml' ],
 	'v2 XML': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushXml.js' ), 'xml' ],
 	'v3 XML': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushXml.js' ), 'xml' ],
 };
@@ -102,6 +107,12 @@ const closed = [
 	[ 'v3 PowerShell', '"a $(Get-Date) b"', [ '"a $(Get-Date) b"' ] ],
 	[ 'v3 PowerShell', '"a `" b"', [ '"a `" b"' ] ],
 	[ 'v3 PowerShell', '"a "" b"', [ '"a "" b"' ] ],
+	// The 2.x library has no file of its own for these, so the 3.x brush is used.
+	[ 'v2 Arduino', 'String x = "a";', [ '"a"' ] ],
+	[ 'v2 Go', 's := "a"', [ '"a"' ] ],
+	[ 'v2 Haskell', 's = "a"', [ '"a"' ] ],
+	[ 'v2 Swift', 'let s = "a"', [ '"a"' ] ],
+	[ 'v2 YAML', 's: "a"', [ '"a"' ] ],
 	[ 'v2 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
 	[ 'v3 XML', '<x><![CDATA[ a ]]></x>', [ '<![CDATA[ a ]]>' ] ],
 ];
