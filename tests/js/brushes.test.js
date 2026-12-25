@@ -28,7 +28,8 @@ window.document.body.appendChild( pre );
 const start = Date.now();
 window.SyntaxHighlighter.highlight( {}, pre );
 const ms = Date.now() - start;
-const parts = [ ...window.document.querySelectorAll( 'code.string, code.color2' ) ].map( ( el ) => el.textContent );
+const partsSelector = process.argv[2] || 'code.string, code.color2';
+const parts = [ ...window.document.querySelectorAll( partsSelector ) ].map( ( el ) => el.textContent );
 process.stdout.write( JSON.stringify( { ms, parts } ) );
 `;
 
@@ -43,12 +44,13 @@ const libraries = {
  * @param {string[]} files The library and brush files to load.
  * @param {string}   brush The brush alias.
  * @param {string}   code  The code to highlight.
- * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each string or CDATA section.
+ * @param {string}   [selector] CSS selector for the token parts to collect. Defaults to strings only.
+ * @return {{timedOut: boolean, ms: number, parts: string[]}} How long highlighting took, and the text of each matched token.
  */
-function highlight( files, brush, code ) {
+function highlight( files, brush, code, selector = '' ) {
 	const result = spawnSync(
 		process.execPath,
-		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ) ],
+		[ '-e', child, JSON.stringify( { files: files.map( ( file ) => path.join( root, file ) ), brush, code } ), selector ],
 		{ cwd: root, encoding: 'utf8', timeout: 3000 }
 	);
 
@@ -68,6 +70,8 @@ const brushes = {
 	'v3 PowerShell': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPowerShell.js' ), 'powershell' ],
 	'v2 XML': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushXml.js' ), 'xml' ],
 	'v3 XML': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushXml.js' ), 'xml' ],
+	'v2 Apache': [ libraries.v2( 'third-party-brushes/shBrushApache.js' ), 'apache' ],
+	'v3 Apache': [ libraries.v3( 'third-party-brushes/shBrushApache.js' ), 'apache' ],
 };
 
 // Code that a regex can't finish matching, so it tries every way to split it.
@@ -81,6 +85,8 @@ const unclosed = [
 	[ 'v3 PowerShell', '"' + '$()'.repeat( 5000 ) ],
 	[ 'v2 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
 	[ 'v3 XML', '<![x[' + ' '.repeat( 5000 ) + 'x' ],
+	[ 'v2 Apache', '"' + '.'.repeat( 5000 ) ],
+	[ 'v3 Apache', '"' + '.'.repeat( 5000 ) ],
 ];
 
 for ( const [ name, code ] of unclosed ) {
@@ -111,5 +117,62 @@ for ( const [ name, code, parts ] of closed ) {
 		const [ files, brush ] = brushes[ name ];
 
 		assert.deepEqual( highlight( files, brush, code ).parts, parts );
+	} );
+}
+
+// Apache config tokens are coloured, and the same result comes back for the conf alias.
+const apacheCode = [
+	'# Comment',
+	'RewriteEngine On',
+	'RewriteCond %{HTTP_HOST} ^example\\.com$ [NC]',
+	'RewriteRule ^(.*)$ https://www.example.com/$1 [L,R=301]',
+	'<IfModule mod_rewrite.c>',
+	'Options +FollowSymLinks',
+	'deny,allow',
+	'</IfModule>',
+	'LoadModule access_module modules/mod_access.so',
+	'ErrorDocument 404 /errors/404.html',
+	'SetEnv APP_ENV "production"',
+	"SetEnvIf Request_URI '^/api/' api=1",
+].join( '\n' );
+
+const apacheParts = [
+	'# Comment',
+	'RewriteEngine',
+	'On',
+	'RewriteCond',
+	'%{HTTP_HOST}',
+	'[NC]',
+	'RewriteRule',
+	'[L,R=301]',
+	'IfModule',
+	'Options',
+	'FollowSymLinks',
+	'deny,allow',
+	'IfModule',
+	'LoadModule',
+	'access_module',
+	'modules/mod_access.so',
+	'ErrorDocument',
+	'404',
+	'SetEnv',
+	'"production"',
+	'SetEnvIf',
+	"'^/api/'",
+];
+
+const apacheSelector = 'code.comments, code.variable, code.keyword, code.constants, code.color1, code.color2, code.color3, code.functions, code.string';
+
+for ( const name of [ 'v2 Apache', 'v3 Apache' ] ) {
+	test( `${ name } colours Apache config tokens`, () => {
+		const [ files, brush ] = brushes[ name ];
+
+		assert.deepEqual( highlight( files, brush, apacheCode, apacheSelector ).parts, apacheParts );
+	} );
+
+	test( `${ name } colours Apache config tokens with the conf alias`, () => {
+		const [ files ] = brushes[ name ];
+
+		assert.deepEqual( highlight( files, 'conf', apacheCode, apacheSelector ).parts, apacheParts );
 	} );
 }
