@@ -166,6 +166,13 @@ class SyntaxHighlighter_Evolved_Tests_Shortcode_Parsing extends WP_UnitTestCase 
 		$this->assertStringContainsString( "while (a &lt; 10) {\n    a += 1;\n}", $rendered );
 	}
 
+	/**
+	 * Code can be part of a file, so its first line can be indented too.
+	 */
+	public function test_indentation_of_the_first_line_is_kept() {
+		$this->assertStringContainsString( '>    return 1;</pre>', $this->render( '[code lang="php"]    return 1;[/code]' ) );
+	}
+
 	/*
 	 * Text that only looks like one of this plugin's shortcodes is left alone
 	 */
