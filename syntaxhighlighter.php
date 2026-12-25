@@ -4,7 +4,7 @@
 
 Plugin Name:  SyntaxHighlighter Evolved
 Plugin URI:   https://alex.blog/wordpress-plugins/syntaxhighlighter/
-Version: 3.7.6
+Version: 3.7.8
 Description:  Easily post syntax-highlighted code to your site without having to modify the code at all. Uses Alex Gorbatchev's <a href="http://alexgorbatchev.com/SyntaxHighlighter/">SyntaxHighlighter</a>. Includes a new editor block.
 Author:       Alex Mills (Viper007Bond)
 Author URI:   https://alex.blog/
@@ -12,12 +12,15 @@ Text Domain:  syntaxhighlighter
 License:      GPL2+
 License URI:  https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 5.7
-Tested up to: 7.1
 Requires PHP: 7.0
 
 **************************************************************************/
 
-define( 'SYNTAXHIGHLIGHTER_VERSION', '3.7.6' );
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'SYNTAXHIGHLIGHTER_VERSION', '3.7.8' );
 
 class SyntaxHighlighter {
 	// All of these variables are private. Filters are provided for things that can be modified.
@@ -40,9 +43,6 @@ class SyntaxHighlighter {
 	function __construct() {
 		if ( ! function_exists( 'do_shortcodes_in_html_tags' ) )
 			return;
-
-		// Load localization domain
-		load_plugin_textdomain( 'syntaxhighlighter' );
 
 		// Display hooks
 		add_filter( 'pre_do_shortcode_tag', array( $this, 'leave_shortcodes_as_written' ), 10, 4 );
@@ -131,42 +131,42 @@ class SyntaxHighlighter {
 		// phpcs:disable Generic.Functions.FunctionCallArgumentSpacing.TooMuchSpaceAfterComma, PEAR.Functions.FunctionCallSignature.SpaceBeforeCloseBracket
 		// Register brush scripts
 		wp_register_script( 'syntaxhighlighter-core',             plugins_url( $this->shfolder . '/scripts/shCore.js',            __FILE__ ), array(),                           $this->agshver . '-' . $this->pluginver, false );
-		wp_register_script( 'syntaxhighlighter-brush-as3',        plugins_url( $this->shfolder . '/scripts/shBrushAS3.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-arduino',    plugins_url( $this->shfolder . '/scripts/shBrushArduino.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-bash',       plugins_url( $this->shfolder . '/scripts/shBrushBash.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-coldfusion', plugins_url( $this->shfolder . '/scripts/shBrushColdFusion.js', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-cpp',        plugins_url( $this->shfolder . '/scripts/shBrushCpp.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-csharp',     plugins_url( $this->shfolder . '/scripts/shBrushCSharp.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-css',        plugins_url( $this->shfolder . '/scripts/shBrushCss.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-delphi',     plugins_url( $this->shfolder . '/scripts/shBrushDelphi.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-diff',       plugins_url( $this->shfolder . '/scripts/shBrushDiff.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-erlang',     plugins_url( $this->shfolder . '/scripts/shBrushErlang.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-go',         plugins_url( $this->shfolder . '/scripts/shBrushGo.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-groovy',     plugins_url( $this->shfolder . '/scripts/shBrushGroovy.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-haskell',    plugins_url( $this->shfolder . '/scripts/shBrushHaskell.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-java',       plugins_url( $this->shfolder . '/scripts/shBrushJava.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-javafx',     plugins_url( $this->shfolder . '/scripts/shBrushJavaFX.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-as3',        plugins_url( $this->shfolder . '/scripts/shBrushAS3.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-arduino',    plugins_url( $this->shfolder . '/scripts/shBrushArduino.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-bash',       plugins_url( $this->shfolder . '/scripts/shBrushBash.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-coldfusion', plugins_url( $this->shfolder . '/scripts/shBrushColdFusion.js', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-cpp',        plugins_url( $this->shfolder . '/scripts/shBrushCpp.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-csharp',     plugins_url( $this->shfolder . '/scripts/shBrushCSharp.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-css',        plugins_url( $this->shfolder . '/scripts/shBrushCss.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-delphi',     plugins_url( $this->shfolder . '/scripts/shBrushDelphi.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-diff',       plugins_url( $this->shfolder . '/scripts/shBrushDiff.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-erlang',     plugins_url( $this->shfolder . '/scripts/shBrushErlang.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-go',         plugins_url( $this->shfolder . '/scripts/shBrushGo.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-groovy',     plugins_url( $this->shfolder . '/scripts/shBrushGroovy.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-haskell',    plugins_url( $this->shfolder . '/scripts/shBrushHaskell.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-java',       plugins_url( $this->shfolder . '/scripts/shBrushJava.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-javafx',     plugins_url( $this->shfolder . '/scripts/shBrushJavaFX.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
 		wp_register_script( 'syntaxhighlighter-brush-jscript',    plugins_url( $this->shfolder . '/scripts/shBrushJScript.js',    __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
-		wp_register_script( 'syntaxhighlighter-brush-perl',       plugins_url( $this->shfolder . '/scripts/shBrushPerl.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-php',        plugins_url( $this->shfolder . '/scripts/shBrushPhp.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-plain',      plugins_url( $this->shfolder . '/scripts/shBrushPlain.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-perl',       plugins_url( $this->shfolder . '/scripts/shBrushPerl.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-php',        plugins_url( $this->shfolder . '/scripts/shBrushPhp.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-plain',      plugins_url( $this->shfolder . '/scripts/shBrushPlain.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
 		wp_register_script( 'syntaxhighlighter-brush-powershell', plugins_url( $this->shfolder . '/scripts/shBrushPowerShell.js', __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
 		wp_register_script( 'syntaxhighlighter-brush-python',     plugins_url( $this->shfolder . '/scripts/shBrushPython.js',     __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
-		wp_register_script( 'syntaxhighlighter-brush-ruby',       plugins_url( $this->shfolder . '/scripts/shBrushRuby.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-scala',      plugins_url( $this->shfolder . '/scripts/shBrushScala.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-sql',        plugins_url( $this->shfolder . '/scripts/shBrushSql.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-swift',      plugins_url( $this->shfolder . '/scripts/shBrushSwift.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
-		wp_register_script( 'syntaxhighlighter-brush-vb',         plugins_url( $this->shfolder . '/scripts/shBrushVb.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-ruby',       plugins_url( $this->shfolder . '/scripts/shBrushRuby.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-scala',      plugins_url( $this->shfolder . '/scripts/shBrushScala.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-sql',        plugins_url( $this->shfolder . '/scripts/shBrushSql.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-swift',      plugins_url( $this->shfolder . '/scripts/shBrushSwift.js',      __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
+		wp_register_script( 'syntaxhighlighter-brush-vb',         plugins_url( $this->shfolder . '/scripts/shBrushVb.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
 		wp_register_script( 'syntaxhighlighter-brush-xml',        plugins_url( $this->shfolder . '/scripts/shBrushXml.js',        __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver . '-' . $this->pluginver, false );
-		wp_register_script( 'syntaxhighlighter-brush-yaml',       plugins_url( $this->shfolder . '/scripts/shBrushYaml.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver );
+		wp_register_script( 'syntaxhighlighter-brush-yaml',       plugins_url( $this->shfolder . '/scripts/shBrushYaml.js',       __FILE__ ), array( 'syntaxhighlighter-core' ), $this->agshver, false );
 
 		// Register some popular third-party brushes
-		wp_register_script( 'syntaxhighlighter-brush-clojure',    plugins_url( 'third-party-brushes/shBrushClojure.js',           __FILE__ ), array( 'syntaxhighlighter-core' ), '20090602'     );
-		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003'     );
-		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613'     );
-		wp_register_script( 'syntaxhighlighter-brush-matlabkey',  plugins_url( 'third-party-brushes/shBrushMatlabKey.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), '20091209'     );
+		wp_register_script( 'syntaxhighlighter-brush-clojure',    plugins_url( 'third-party-brushes/shBrushClojure.js',           __FILE__ ), array( 'syntaxhighlighter-core' ), '20090602', false );
+		wp_register_script( 'syntaxhighlighter-brush-fsharp',     plugins_url( 'third-party-brushes/shBrushFSharp.js',            __FILE__ ), array( 'syntaxhighlighter-core' ), '20091003', false );
+		wp_register_script( 'syntaxhighlighter-brush-latex',      plugins_url( 'third-party-brushes/shBrushLatex.js',             __FILE__ ), array( 'syntaxhighlighter-core' ), '20090613', false );
+		wp_register_script( 'syntaxhighlighter-brush-matlabkey',  plugins_url( 'third-party-brushes/shBrushMatlabKey.js',         __FILE__ ), array( 'syntaxhighlighter-core' ), '20091209', false );
 		wp_register_script( 'syntaxhighlighter-brush-objc',       plugins_url( 'third-party-brushes/shBrushObjC.js',              __FILE__ ), array( 'syntaxhighlighter-core' ), '20091207-' . $this->pluginver, false );
-		wp_register_script( 'syntaxhighlighter-brush-r',          plugins_url( 'third-party-brushes/shBrushR.js',                 __FILE__ ), array( 'syntaxhighlighter-core' ), '20100919'     );
+		wp_register_script( 'syntaxhighlighter-brush-r',          plugins_url( 'third-party-brushes/shBrushR.js',                 __FILE__ ), array( 'syntaxhighlighter-core' ), '20100919', false );
 
 		// Register theme stylesheets
 		wp_register_style( 'syntaxhighlighter-core',             plugins_url( $this->shfolder . '/styles/shCore.css',            __FILE__ ), array(),                           $this->agshver );
@@ -353,7 +353,8 @@ class SyntaxHighlighter {
 			array( 'wp-blocks', 'wp-i18n', 'wp-element', 'wp-editor' ),
 			( ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || ( defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ) )
 				? filemtime( plugin_dir_path( __FILE__ ) . 'dist/blocks.build.js' )
-				: $this->pluginver
+				: $this->pluginver,
+			false
 		);
 
 		wp_enqueue_style(
@@ -641,7 +642,7 @@ class SyntaxHighlighter {
 			$shortcodes[] = preg_quote( $shortcode );
 
 		echo "<script>\n";
-		echo "	var syntaxHLcodes = '" . implode( '|', $shortcodes ) . "';\n";
+		echo '	var syntaxHLcodes = ' . wp_json_encode( implode( '|', $shortcodes ), JSON_HEX_TAG ) . ";\n";
 		echo "</script>\n";
 	}
 
@@ -858,7 +859,8 @@ class SyntaxHighlighter {
 	function shortcode_hack_extra_escape_escaped_shortcodes_and_parse( $match ) {
 		$match[0] = $this->shortcode_hack_extra_escape_escaped_shortcodes( $match );
 
-		return do_shortcode_tag( $match );
+		// Core's own callback for each shortcode it finds. There's no public function that does the same.
+		return do_shortcode_tag( $match ); // phpcs:ignore Generic.PHP.ForbiddenFunctions.Found
 	}
 
 	// The main filter for the post contents. The regular shortcode filter can't be used as it's post-wpautop().
@@ -892,6 +894,7 @@ class SyntaxHighlighter {
 
 		// Post quick edits aren't decoded for display, so we don't need to encode them (again)
 		// This also aborts for (un)trashing to avoid extra encoding.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WordPress checks the nonce before it saves a post.
 		if ( empty( $_POST ) || ( ! empty( $_POST['action'] ) && 'inline-save' == $_POST['action'] ) ) {
 			return $content;
 		}
@@ -1112,6 +1115,7 @@ class SyntaxHighlighter {
 
 
 	// Simple function for escaping just single quotes (the original js_escape() escapes more than we need)
+	// No longer used: it isn't enough to make a string safe to print in a script. Use wp_json_encode().
 	function js_escape_singlequotes( $string ) {
 		return str_replace( "'", "\'", $string );
 	}
@@ -1201,26 +1205,31 @@ class SyntaxHighlighter {
 
 		echo "	})();\n";
 
-		switch ( $this->settings['shversion'] ) {
-			case 2:
-				echo "	SyntaxHighlighter.config.clipboardSwf = '" . esc_js( apply_filters( 'syntaxhighlighter_clipboardurl', plugins_url( 'syntaxhighlighter2/scripts/clipboard.swf', __FILE__ ) ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.expandSource = '" . $this->js_escape_singlequotes( __( 'show source', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.viewSource = '" . $this->js_escape_singlequotes( __( 'view source', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.copyToClipboard = '" . $this->js_escape_singlequotes( __( 'copy to clipboard', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.copyToClipboardConfirmation = '" . $this->js_escape_singlequotes( __( 'The code is in your clipboard now', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.print = '" . $this->js_escape_singlequotes( __( 'print', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.help = '" . $this->js_escape_singlequotes( __( '?', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.alert = '" . $this->js_escape_singlequotes( __( 'SyntaxHighlighter\n\n', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.noBrush = '" . $this->js_escape_singlequotes( __( "Can't find brush for: ", 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.brushNotHtmlScript = '" . $this->js_escape_singlequotes( __( "Brush wasn't configured for html-script option: ", 'syntaxhighlighter' ) ) . "';\n";
-				break;
-			case 3:
-				echo "	SyntaxHighlighter.config.strings.expandSource = '" . $this->js_escape_singlequotes( __( '+ expand source', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.help = '" . $this->js_escape_singlequotes( __( '?', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.alert = '" . $this->js_escape_singlequotes( __( 'SyntaxHighlighter\n\n', 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.noBrush = '" . $this->js_escape_singlequotes( __( "Can't find brush for: ", 'syntaxhighlighter' ) ) . "';\n";
-				echo "	SyntaxHighlighter.config.strings.brushNotHtmlScript = '" . $this->js_escape_singlequotes( __( "Brush wasn't configured for html-script option: ", 'syntaxhighlighter' ) ) . "';\n";
-				break;
+		if ( 2 === (int) $this->settings['shversion'] ) {
+			echo "	SyntaxHighlighter.config.clipboardSwf = '" . esc_js( apply_filters( 'syntaxhighlighter_clipboardurl', plugins_url( 'syntaxhighlighter2/scripts/clipboard.swf', __FILE__ ) ) ) . "';\n";
+
+			$strings = array(
+				'expandSource'                => __( 'show source', 'syntaxhighlighter' ),
+				'viewSource'                  => __( 'view source', 'syntaxhighlighter' ),
+				'copyToClipboard'             => __( 'copy to clipboard', 'syntaxhighlighter' ),
+				'copyToClipboardConfirmation' => __( 'The code is in your clipboard now', 'syntaxhighlighter' ),
+				'print'                       => __( 'print', 'syntaxhighlighter' ),
+			);
+		} else {
+			$strings = array(
+				'expandSource' => __( '+ expand source', 'syntaxhighlighter' ),
+			);
+		}
+
+		$strings['help']               = __( '?', 'syntaxhighlighter' );
+		$strings['noBrush']            = __( "Can't find brush for: ", 'syntaxhighlighter' );
+		$strings['brushNotHtmlScript'] = __( "Brush wasn't configured for html-script option: ", 'syntaxhighlighter' );
+
+		// The "\n" in this text, and in its translations, is two characters that stand for a line break.
+		$strings['alert'] = str_replace( '\n', "\n", __( 'SyntaxHighlighter\n\n', 'syntaxhighlighter' ) );
+
+		foreach ( $strings as $name => $string ) {
+			echo '	SyntaxHighlighter.config.strings.' . esc_js( $name ) . ' = ' . wp_json_encode( $string, JSON_HEX_TAG ) . ";\n";
 		}
 
 		if ( 1 != $this->settings['autolinks'] ) {
@@ -1228,7 +1237,7 @@ class SyntaxHighlighter {
 		}
 
 		if ( ! empty( $this->settings['classname'] ) ) {
-			echo "	SyntaxHighlighter.defaults['class-name'] = '" . $this->js_escape_singlequotes( $this->settings['classname'] ) . "';\n";
+			echo "	SyntaxHighlighter.defaults['class-name'] = " . wp_json_encode( $this->settings['classname'], JSON_HEX_TAG ) . ";\n";
 		}
 
 		if ( 1 == $this->settings['collapse'] ) {
@@ -1236,7 +1245,7 @@ class SyntaxHighlighter {
 		}
 
 		if ( 1 != $this->settings['firstline'] ) {
-			echo "	SyntaxHighlighter.defaults['first-line'] = " . $this->settings['firstline'] . ";\n";
+			echo "	SyntaxHighlighter.defaults['first-line'] = " . (int) $this->settings['firstline'] . ";\n";
 		}
 
 		if ( 1 != $this->settings['gutter'] ) {
@@ -1270,7 +1279,7 @@ class SyntaxHighlighter {
 			echo "	SyntaxHighlighter.defaults['smart-tabs'] = false;\n";
 
 		if ( 4 != $this->settings['tabsize'] )
-			echo "	SyntaxHighlighter.defaults['tab-size'] = " . $this->settings['tabsize'] . ";\n";
+			echo "	SyntaxHighlighter.defaults['tab-size'] = " . (int) $this->settings['tabsize'] . ";\n";
 
 		if ( 1 != $this->settings['toolbar'] )
 			echo "	SyntaxHighlighter.defaults['toolbar'] = false;\n";
@@ -1620,7 +1629,7 @@ class SyntaxHighlighter {
 			 */
 			if ( 'title' === $key ) {
 				// Don't allow HTML in the title parameter
-				$value = strip_tags( html_entity_decode( strip_tags( $value ) ) );
+				$value = wp_strip_all_tags( html_entity_decode( wp_strip_all_tags( $value ) ) );
 
 				// Not for feeds
 				if ( '' !== $value && ! is_feed() ) {
@@ -1638,7 +1647,11 @@ class SyntaxHighlighter {
 			$params[] = "$key: $value;";
 		}
 
-		$code = ( false === strpos( $code, '<' ) && false === strpos( $code, '>' ) && 2 == $this->get_code_format( $post ) ) ? strip_tags( $code ) : htmlspecialchars( $code );
+		// Code in the new format was encoded when it was saved, so encoding it again would display the entities. If it
+		// has a "<" or ">" in it then it wasn't encoded.
+		if ( 2 !== (int) $this->get_code_format( $post ) || false !== strpos( $code, '<' ) || false !== strpos( $code, '>' ) ) {
+			$code = htmlspecialchars( $code );
+		}
 
 		// Escape shortcodes
 		$code = preg_replace( '/\[/', '&#x5B;', $code );
@@ -1662,9 +1675,6 @@ class SyntaxHighlighter {
 			var areyousure = confirm("<?php echo esc_js( __( 'Are you sure you want to reset your settings to the defaults?', 'syntaxhighlighter' ) ); ?>");
 			if ( true != areyousure ) return false;
 		});
-		<?php if ( ! empty( $_GET['defaults'] ) ) : ?>
-		$("#message p strong").text("<?php echo esc_js( __( 'Settings reset to defaults.', 'syntaxhighlighter' ) ); ?>");
-		<?php endif; ?>
 	});
 // ]]>
 </script>
@@ -1793,14 +1803,9 @@ class SyntaxHighlighter {
 
 	<p class="submit">
 <?php
-		if ( function_exists( 'submit_button' ) ) {
-			submit_button( null, 'primary', 'syntaxhighlighter-submit', false );
-			echo ' ';
-			submit_button( __( 'Reset to Defaults', 'syntaxhighlighter' ), 'primary', 'syntaxhighlighter-defaults', false );
-		} else {
-			echo '<input type="submit" name="syntaxhighlighter-submit" class="button-primary" value="' . __( 'Save Changes') . '" />' . "\n";
-			echo '<input type="submit" name="syntaxhighlighter-defaults" id="syntaxhighlighter-defaults" class="button-primary" value="' . __( 'Reset to Defaults', 'syntaxhighlighter' ) . '" />' . "\n";
-		}
+		submit_button( null, 'primary', 'syntaxhighlighter-submit', false );
+		echo ' ';
+		submit_button( __( 'Reset to Defaults', 'syntaxhighlighter' ), 'primary', 'syntaxhighlighter-defaults', false );
 ?>
 	</p>
 
@@ -1839,12 +1844,12 @@ class SyntaxHighlighter {
 		tabs.', 'syntaxhighlighter' ) . '
 	</div>
 
-	<p><a href="http://wordpress.org/">' . __( 'WordPress' ) . '</a></p>
+	<p><a href="http://wordpress.org/">WordPress</a></p>
 </body>
 </html>[/sourcecode]' );
 
 		$this->codeformat = 1;
-		echo $this->parse_shortcodes( $democode );
+		echo wp_kses_post( $this->parse_shortcodes( $democode ) );
 		$this->codeformat = false;
 
 		echo '</div>';
@@ -1852,7 +1857,18 @@ class SyntaxHighlighter {
 
 	<h3 style="margin-top:30px"><?php esc_html_e( 'Shortcode Parameters', 'syntaxhighlighter' ); ?></h3>
 
-	<p><?php printf( __( 'These are the parameters you can pass to the shortcode and what they do. For the booleans (i.e. on/off), pass %1$s/%2$s or %3$s/%4$s.', 'syntaxhighlighter' ), '<code>true</code>', '<code>1</code>', '<code>false</code>', '<code>0</code>' ); ?></p>
+	<p>
+		<?php
+			printf(
+				// translators: %1$s and %2$s are the values that turn a parameter on; %3$s and %4$s turn it off.
+				esc_html__( 'These are the parameters you can pass to the shortcode and what they do. For the booleans (i.e. on/off), pass %1$s/%2$s or %3$s/%4$s.', 'syntaxhighlighter' ),
+				'<code>true</code>',
+				'<code>1</code>',
+				'<code>false</code>',
+				'<code>0</code>'
+			);
+		?>
+	</p>
 
 	<ul class="ul-disc">
 		<li>
@@ -2017,7 +2033,11 @@ class SyntaxHighlighter {
 		// phpcs:ignore WordPress.Security.NonceVerification -- Used only for check.
 		if ( ! empty( $_POST['syntaxhighlighter-defaults'] ) ) {
 			$settings = $this->defaultsettings;
-			$_REQUEST['_wp_http_referer'] = add_query_arg( 'defaults', 'true', $_REQUEST['_wp_http_referer'] );
+
+			// WordPress validates the settings twice when they're saved for the first time.
+			if ( ! get_settings_errors( 'syntaxhighlighter_settings' ) ) {
+				add_settings_error( 'syntaxhighlighter_settings', 'defaults', __( 'Settings reset to defaults.', 'syntaxhighlighter' ), 'success' );
+			}
 		} else {
 			$settings['shversion']      = ( ! empty( $settings['shversion'] ) && 2 == $settings['shversion'] ) ? 2 : 3;
 

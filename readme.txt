@@ -1,10 +1,12 @@
 === SyntaxHighlighter Evolved ===
 Contributors: Viper007Bond, automattic, donncha
 Donate link: https://alex.blog/2019/03/13/in-memory-of-alex-donation-link-update/
-Tags: code, source, sourcecode, php, syntax highlighting, syntax, highlight, highlighting, highlighter, WordPress.com
+Tags: code, source, sourcecode, php, syntax highlighting
 Requires at least: 5.7
-Tested up to: 7.1
-Stable tag: 3.7.6
+Tested up to: 7.2
+Stable tag: 3.7.8
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Easily post syntax-highlighted code to your site without having to modify the code at all. As seen on WordPress.com.
 
@@ -23,7 +25,61 @@ Translation of the plugin into different languages is on the [translation page](
 
 *[As seen on WordPress.com.](http://en.blog.wordpress.com/2009/12/02/better-source-code-posting/)*
 
+== Usage ==
+
+In the block editor, use the "SyntaxHighlighter Code" block. In the classic editor, use a shortcode. Shortcodes also work in comments, in text widgets, and in the block editor's Shortcode block.
+
+Wrap your code in a `code`, `source`, or `sourcecode` shortcode and set the language with the `language` attribute:
+
+    [code language="php"]
+    <?php echo 'Hello, world!'; ?>
+    [/code]
+
+The `source` and `sourcecode` tags do the same thing:
+
+    [sourcecode language="python"]
+    print("Hello, world!")
+    [/sourcecode]
+
+You can also use the language name itself as the tag:
+
+    [php]
+    <?php echo 'Hello, world!'; ?>
+    [/php]
+
+The `r` and `latex` languages cannot be used as tags, so use `[code language="r"]` or `[code language="latex"]` for those.
+
+The `lang` attribute works the same way as `language`, and `type` is accepted as a language name too, as long as it is a language the plugin knows.
+
+= Shortcode attributes =
+
+Any attribute you leave out uses the default from Settings > SyntaxHighlighter. Boolean attributes accept `true` or `false`, `1` or `0`, and `on` or `off`.
+
+* `language` - Language of the code, for example `php`, `javascript`, or `css`.
+* `highlight` - Line or lines to highlight, for example `highlight="3"` or `highlight="2,4-6"`.
+* `firstline` - Number of the first line, for example `firstline="100"`.
+* `gutter` - Show line numbers. `gutter="false"` hides them.
+* `title` - Text shown above the code block.
+* `collapse` - Start the code block collapsed. `collapse="true"` also turns the toolbar on.
+* `toolbar` - Show the toolbar above the code block.
+* `light` - Show the code in light mode, without line numbers and toolbar.
+* `autolinks` - Make URLs in the code clickable.
+* `classname` - Extra CSS class name added to the code block.
+* `fontsize` - Size of the code text as a percentage, up to 1000. For example `fontsize="115"`.
+* `tabsize` - Number of spaces a tab is replaced with, up to 32.
+* `padlinenumbers` - Pad line numbers with leading zeroes, or a number of digits up to 20. For example `padlinenumbers="true"` or `padlinenumbers="3"`.
+* `smarttabs` - Use smart tab handling.
+* `wraplines` - Wrap long lines instead of scrolling. Only works with Highlighter Version 2.x.
+* `htmlscript` - Highlight HTML mixed in with the code, such as PHP inside an HTML page.
+* `quickcode` - Let visitors double-click a code block to edit it. Only works with Highlighter Version 3.x.
+
+If you do not set a language, the code is shown as plain text with its formatting kept. If the language you set is not one the plugin knows, the code is shown as plain text without a code box, and its indentation and line breaks can be lost. Use `language="plain"` if you want plain text with formatting kept.
+
 == Frequently Asked Questions ==
+
+= How do I post code in the classic editor?  =
+
+Use a shortcode, for example `[code language="php"] ... [/code]`. See the Usage section above for the full list of shortcodes and attributes.
 
 = The code is just being displayed raw. It isn't being converted into a code box or anything. What's wrong?  =
 
@@ -39,6 +95,16 @@ Try excluding this plugin's Javascript from any performance optimizations your s
 2. An example use of the editor block.
 
 == Changelog ==
+
+### 3.7.8 - 2026-12-14
+* Fix the problems Plugin Check finds, and add make plugin-check (#345)
+
+### 3.7.7 - 2026-12-14
+This is a security release. Please update as soon as you can.
+
+* Security: Only turn http, https and ftp addresses in code into links (SyntaxHighlighter 2.x)
+* Keep code exactly as it was typed when switching from the Text tab to the Visual tab in the classic editor
+* Updated plugin headers
 
 ### 3.7.6 - 2026-12-04
 * Fix an error when switching from the Text tab to the Visual tab in the classic editor when square brackets are around the code #326
@@ -65,23 +131,13 @@ This is a security release. Please update as soon as you can.
 
 Note for developers: the title is no longer in the `<pre>` element's class as `title: ...;`, only in its `title` attribute. The `do_shortcode()` function leaves this plugin's shortcodes as they were written; they are only displayed by the plugin's own filters, such as `the_content`.
 
-### 3.7.3 - 2026-11-24
-- Security: Fix escaping of block code when the block's language is changed by another attribute #315
-- Security: Limit highlighted line ranges to the lines of the code #315
-- Security: Limit the tab size, line number padding and font size #315
-- Fix Plain Text blocks displaying `<` and `&` as `&lt;` and `&amp;` #315
-- Use the `type` shortcode attribute as the language when it's a known one #315
-- Add translation context to language names #314
-- Re-highlight code after Jetpack's Infinite Scroll loads more posts, without needing jQuery #314
-- PHP 8.5 compatibility: use a colon after `case` in switch statements #291
-- Remove the redundant `type` attribute from inline script tags #292
-- Update build dependencies #293 #294
-
-### 3.7.2 - 2025-03-03
-- Add more explicit license information #266
-- Fix escaping when language is unknown #283
-
 == Upgrade Notice ==
+
+= 3.7.8 =
+Fixes the problems found by WordPress.org's Plugin Check, and the message shown after resetting the settings. Includes the 3.7.7 security fix.
+
+= 3.7.7 =
+Security release. It fixes how links in code are made with SyntaxHighlighter 2.x. Please update as soon as you can.
 
 = 3.7.6 =
 Fixes a classic editor error introduced in 3.7.5. Includes the 3.7.5 security fixes. Please update as soon as you can.

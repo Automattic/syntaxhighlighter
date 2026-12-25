@@ -26,7 +26,8 @@ You need Docker, Node and Composer. Run `make help` to list every target.
   echo '{ "port": 8893 }' > .wp-env.tests.override.json
   ```
 
-  For a one-off, `WP_ENV_PORT` and `WP_ENV_TESTS_PORT` override them, e.g. `WP_ENV_PORT=8894 make up`.
+  For a one-off, `WP_ENV_PORT` and `WP_ENV_TESTS_PORT` override them, e.g. `WP_ENV_PORT=8895 make up`.
+* `make plugin-check` builds the plugin and runs WordPress.org's [Plugin Check](https://wordpress.org/plugins/plugin-check/) on it, in a site of its own on port 8894. The results go in `plugin-check.csv`, and it fails if there are any. If that port is taken, put another in `.wp-env.plugin-check.override.json`.
 * `make lint` runs PHP CodeSniffer on the lines you changed since `trunk`. `make lint-all` checks every file.
 
 ### Releasing
@@ -34,7 +35,7 @@ You need Docker, Node and Composer. Run `make help` to list every target.
 The release scripts are shared with other plugins, so `scripts/prepare-release.mjs`, `scripts/create-release.mjs` and `scripts/RELEASE_PR_TEMPLATE.md.mjs` are the same in all of them. Settings for this plugin are in `release.config.json`.
 
 1. Create a milestone named after the version, and add the merged pull requests to it.
-2. Check "Tested up to" in `syntaxhighlighter.php` and `readme.txt`. WordPress.org shows the one in `syntaxhighlighter.php`.
+2. Check "Tested up to" in `readme.txt`, and run `make plugin-check`.
 3. Run `make release VERSION=x.y.z` on `trunk`. It updates the version and opens a release pull request.
 4. Edit the release notes in the pull request's description. They become the changelog entry.
 5. Merge it. **That publishes the plugin:** the workflow writes the changelog, creates the tag and the GitHub release, and commits the plugin to WordPress.org.
