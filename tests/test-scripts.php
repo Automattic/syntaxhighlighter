@@ -58,4 +58,10 @@ class SyntaxHighlighter_Evolved_Tests_Scripts extends WP_UnitTestCase {
 	public function test_alert_title_is_followed_by_line_breaks() {
 		$this->assertStringContainsString( 'strings.alert = "SyntaxHighlighter\n\n";', $this->footer_scripts() );
 	}
+
+	public function test_jscript_brush_version_includes_plugin_version() {
+		$version = wp_scripts()->registered['syntaxhighlighter-brush-jscript']->ver;
+
+		$this->assertStringEndsWith( '-' . SYNTAXHIGHLIGHTER_VERSION, $version );
+	}
 }

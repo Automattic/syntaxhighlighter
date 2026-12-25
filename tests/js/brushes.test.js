@@ -61,6 +61,8 @@ function highlight( files, brush, code ) {
 }
 
 const brushes = {
+	'v2 JScript': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushJScript.js' ), 'js' ],
+	'v3 JScript': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushJScript.js' ), 'js' ],
 	'v2 Python': [ libraries.v2( 'syntaxhighlighter2/scripts/shBrushPython.js' ), 'python' ],
 	'v3 Python': [ libraries.v3( 'syntaxhighlighter3/scripts/shBrushPython.js' ), 'python' ],
 	'v2 Objective-C': [ libraries.v2( 'third-party-brushes/shBrushObjC.js' ), 'objc' ],
@@ -72,6 +74,8 @@ const brushes = {
 
 // Code that a regex can't finish matching, so it tries every way to split it.
 const unclosed = [
+	[ 'v2 JScript', '`' + '\\a'.repeat( 5000 ) ],
+	[ 'v3 JScript', '`' + '\\a'.repeat( 5000 ) ],
 	[ 'v2 Python', 'x = "' + '.'.repeat( 5000 ) ],
 	[ 'v2 Python', "x = '" + '.'.repeat( 5000 ) ],
 	[ 'v3 Python', 'x = "' + '.'.repeat( 5000 ) ],
@@ -95,6 +99,14 @@ for ( const [ name, code ] of unclosed ) {
 
 // Strings and CDATA sections are still coloured as a whole.
 const closed = [
+	[ 'v2 JScript', 'get( `#input_${ id }_5`, true );', [ '`#input_${ id }_5`' ] ],
+	[ 'v2 JScript', 'u = `https://a.com/${ p }`;', [ '`https://a.com/${ p }`' ] ],
+	[ 'v2 JScript', 'x = `a\\`b`;', [ '`a\\`b`' ] ],
+	[ 'v2 JScript', 'x = `one\n#two`;', [ '`one', '#two`' ] ],
+	[ 'v3 JScript', 'get( `#input_${ id }_5`, true );', [ '`#input_${ id }_5`' ] ],
+	[ 'v3 JScript', 'u = `https://a.com/${ p }`;', [ '`https://a.com/${ p }`' ] ],
+	[ 'v3 JScript', 'x = `a\\`b`;', [ '`a\\`b`' ] ],
+	[ 'v3 JScript', 'x = `one\n#two`;', [ '`one', '#two`' ] ],
 	[ 'v2 Python', 'x = "a\\"b" + \'it\\\'s\'', [ '"a\\"b"', "'it\\'s'" ] ],
 	[ 'v3 Python', 'x = "a\\"b" + \'it\\\'s\'', [ '"a\\"b"', "'it\\'s'" ] ],
 	[ 'v2 Objective-C', 'x = @"a\\"b";', [ '@"a\\"b"' ] ],
